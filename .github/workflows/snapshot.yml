@@ -25,12 +25,12 @@ jobs:
           j = json.load(open('raw.json'))
           if not j.get('ok') or len(j.get('values', [])) < 10:
               raise SystemExit('Unexpected reply from the sheet; keeping the old snapshot.')
-          out = {'values': j['values'], 'coords': j.get('coords', []), 'at': int(time.time() * 1000)}
+          out = {'values': j['values'], 'coords': j.get('coords', []), 'ground': j.get('ground', []), 'at': int(time.time() * 1000)}
           try:
               old = json.load(open('snapshot.json'))
           except Exception:
               old = None
-          if old and old.get('values') == out['values'] and old.get('coords') == out['coords']:
+          if old and old.get('values') == out['values'] and old.get('coords') == out['coords'] and old.get('ground', []) == out['ground']:
               print('No changes.')
           else:
               json.dump(out, open('snapshot.json', 'w'), separators=(',', ':'))

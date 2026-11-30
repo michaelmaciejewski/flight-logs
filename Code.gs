@@ -19,7 +19,7 @@
  */
 var TOKEN = '__TOKEN__';   // your PIN for adding / editing flights
 var MAIN = 'Flight Information';
-var ALLOWED = [MAIN, 'Coords'];
+var ALLOWED = [MAIN, 'Coords', 'Ground'];   // Ground = drives, trains, etc. (not flights)
 // Your sheet's ID (the long code in its URL). Needed when the script isn't opened from the sheet itself.
 var SHEET_ID = '';
 
@@ -32,7 +32,7 @@ function doGet(e) {
   var out;
   try {
     out = p.range ? { ok: true, values: read_(p.range) }
-                  : { ok: true, values: read_("'" + MAIN + "'!A:Z"), coords: read_('Coords!A:C') };
+                  : { ok: true, values: read_("'" + MAIN + "'!A:Z"), coords: read_('Coords!A:C'), ground: readOpt_('Ground!A:E') };
   } catch (err) {
     out = { ok: false, code: 'tool_error', error: String((err && err.message) || err) };
   }
@@ -105,6 +105,10 @@ function read_(a1) {
   var v = sh.getRange(rg.getRow(), rg.getColumn(), last - rg.getRow() + 1, rg.getNumColumns()).getDisplayValues();
   while (v.length && v[v.length - 1].every(function (c) { return c === ''; })) v.pop();
   return v.map(function (r) { while (r.length && r[r.length - 1] === '') r.pop(); return r; });
+}
+
+function readOpt_(a1) {
+  try { return read_(a1); } catch (e) { return []; }
 }
 
 function send_(obj, cb) {
