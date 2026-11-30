@@ -1004,12 +1004,12 @@ const homeAt=(eras,y)=>{let h=eras[0]&&eras[0].c;eras.forEach(e=>{if(y>=e.from)h
 
 /* trips: legs grouped until you land back home, or a gap of more than 21 days */
 const buildTrips=L=>{const eras=homeEras(),yrs=new Set(L.map(x=>x.y)),asc=L.concat(GROUND.filter(g=>S.year==='all'||yrs.has(g.y)||g.y===+S.year)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.dep||'')<(b.dep||'')?-1:1),T=[];let cur=null;
-  asc.forEach(x=>{if(cur){const last=cur.legs[cur.legs.length-1],gap=(Date.parse(x.d)-Date.parse(last.d))/864e5;if(gap>21||city(last.t)!==city(x.f)&&gap>3){T.push(cur);cur=null}}
+  asc.forEach(x=>{if(cur){const last=cur.legs[cur.legs.length-1],gap=(Date.parse(x.d)-Date.parse(last.d))/864e5;const near=(a,b)=>a===b||city(a)===city(b)||(AP[a]&&AP[b]&&km(a,b)<60),contig=near(last.t,x.f),fromHome=cur.home&&near(cur.home,x.f);if(contig?gap>120:(gap>30||fromHome)){T.push(cur);cur=null}}
     if(!cur)cur={legs:[],home:homeAt(eras,x.y)};cur.legs.push(x);if(x.t===cur.home||city(x.t)===city(cur.home||'')||(cur.home&&AP[cur.home]&&km(cur.home,x.t)<60)){T.push(cur);cur=null}});
   if(cur)T.push(cur);
   return T.map(t=>{const a=t.legs[0],b=t.legs[t.legs.length-1],away=[...new Set(t.legs.flatMap(x=>[x.f,x.t]))].filter(c=>c!==t.home);
     const FL=t.legs.filter(x=>!x.ground),CIx=connInfo(FL),stay=away.filter(c=>!CIx.transit.has(c)),far=(stay.length?stay:away.length?away:[a.t]).slice().sort((p,q)=>km(t.home||a.f,q)-km(t.home||a.f,p))[0];
-    const notHome=stay.filter(c=>!t.home||km(t.home,c)>60),cities=[...new Set((notHome.length?notHome:stay.length?stay:[far]).map(c=>AP[c]?AP[c][0]:c))],title=cities.length<3?cities.join(' & '):cities.slice(0,-1).join(', ')+' & '+cities.at(-1);
+    const notHome=stay.filter(c=>!t.home||km(t.home,c)>60),pick=[];(notHome.length?notHome:stay.length?stay:[far]).forEach(c=>{if(!pick.some(q=>q===c||(AP[q]&&AP[c]&&km(q,c)<60)))pick.push(c)});const cities=[...new Set(pick.map(c=>AP[c]?AP[c][0]:c))],title=cities.length<3?cities.join(' & '):cities.slice(0,-1).join(', ')+' & '+cities.at(-1);
     return {...t,cities,title,start:a.d,end:b.d,nights:Math.round((Date.parse(b.d)-Date.parse(a.d))/864e5),dest:far,away,km:FL.reduce((s,x)=>s+x.km,0),flights:FL.length,ground:t.legs.length-FL.length,notes:FL.map(x=>x.note).filter(Boolean)}}).reverse()};
 
 /* streaks & gaps */
