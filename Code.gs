@@ -2,7 +2,8 @@
  * Flight Log – Google Sheet backend for the GitHub Pages dashboard.
  *
  * Anyone can READ the flight rows (that's what the public page shows).
- * Only someone with the TOKEN can ADD / EDIT / DELETE flights.
+ * Only someone with the PIN (TOKEN below) can ADD / EDIT / DELETE flights.
+ * After 5 wrong PINs, editing locks for 24 hours (run unlock() to clear it sooner).
  * The sheet itself stays private; the page never links to it.
  *
  * SETUP (one time)
@@ -16,7 +17,7 @@
  * After changing this code: Deploy → Manage deployments → Edit (pencil) → Version: New version.
  * That keeps the same URL.
  */
-var TOKEN = '__TOKEN__';
+var TOKEN = '__TOKEN__';   // your PIN for adding / editing flights
 var MAIN = 'Flight Information';
 var ALLOWED = [MAIN, 'Coords'];
 // Your sheet's ID (the long code in its URL). Needed when the script isn't opened from the sheet itself.
@@ -43,9 +44,8 @@ function doPost(e) {
   try {
     body = JSON.parse((e && e.postData && e.postData.contents) || (e && e.parameter && e.parameter.payload) || '{}');
   } catch (x) {}
-  if (!TOKEN || TOKEN === '__TOKEN__' || body.token !== TOKEN) {
-    return send_({ ok: false, code: 'bad_token', error: 'Wrong or missing token' });
-  }
+  var denied = auth_(body.token);
+  if (denied) return send_(denied);
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -145,4 +145,36 @@ function backupNightly() {
   var backups = ss.getSheets().filter(function (s) { return /^Backup \d{4}-\d{2}-\d{2}$/.test(s.getName()); })
     .sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });
   backups.slice(KEEP_BACKUPS).forEach(function (s) { ss.deleteSheet(s); });
+}
+
+/* ---------- PIN check with lockout ---------- */
+var MAX_TRIES = 5;
+var LOCK_HOURS = 24;
+
+function auth_(pin) {
+  if (!TOKEN || TOKEN === '__TOKEN__') return { ok: false, code: 'bad_token', error: 'Set a PIN in the script first' };
+  var p = PropertiesService.getScriptProperties();
+  var until = Number(p.getProperty('lockUntil') || 0);
+  if (Date.now() < until) {
+    return { ok: false, code: 'locked', error: 'Too many wrong PINs. Editing is locked until ' + new Date(until).toLocaleString() + '.' };
+  }
+  if (String(pin) === String(TOKEN)) {
+    if (p.getProperty('fails')) p.deleteProperty('fails');
+    return null;
+  }
+  var fails = Number(p.getProperty('fails') || 0) + 1;
+  if (fails >= MAX_TRIES) {
+    p.setProperty('lockUntil', String(Date.now() + LOCK_HOURS * 3600 * 1000));
+    p.deleteProperty('fails');
+    return { ok: false, code: 'locked', error: 'Too many wrong PINs. Editing is locked for ' + LOCK_HOURS + ' hours.' };
+  }
+  p.setProperty('fails', String(fails));
+  return { ok: false, code: 'bad_token', error: 'Wrong PIN' };
+}
+
+// Run this from the Apps Script editor if you ever lock yourself out.
+function unlock() {
+  var p = PropertiesService.getScriptProperties();
+  p.deleteProperty('lockUntil');
+  p.deleteProperty('fails');
 }
