@@ -1254,13 +1254,15 @@ $('cxLink').addEventListener('click',async()=>{const l=setupLink();
   let raf=0;addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;upd()})},{passive:true});setCur(0);upd()})();
 
 /* ================= connections ================= */
-/* A flight's arrival counts as a connection when the next flight leaves the same airport within 12 hours. */
+/* A flight's arrival counts as a connection when the next flight leaves the same airport within 12 hours,
+   or within 30 hours after a late arrival (missed connection) or when a note says connection / layover / missed / rebooked. */
 const CONN_H=12;
 const dtMin=(d,t)=>Date.parse(d+'T'+(t||'12:00')+':00Z')/6e4;
 const arrMin=x=>{if(x.aArr)return Date.parse(x.aArr.replace(' ','T')+':00Z')/6e4;let a=dtMin(x.d,x.arr||x.dep);if(x.arr&&x.dep&&dtMin(x.d,x.arr)<dtMin(x.d,x.dep)-180)a+=1440;return a};
 const depMin=x=>x.aDep?Date.parse(x.aDep.replace(' ','T')+':00Z')/6e4:dtMin(x.d,x.dep);
 const connInfo=L=>{const asc=L.slice().sort((a,b)=>depMin(a)-depMin(b)),conn=new Set(),stayed=new Set(),seen=new Set();
-  asc.forEach((x,i)=>{const n=asc[i+1];if(n&&(n.f===x.t||city(n.f)===city(x.t))){const lay=(depMin(n)-arrMin(x))/60;if(lay>=0&&lay<=CONN_H)conn.add(x)}});
+  asc.forEach((x,i)=>{const n=asc[i+1];if(n&&(n.f===x.t||city(n.f)===city(x.t))){const lay=(depMin(n)-arrMin(x))/60,late=x.aArr&&x.arr?arrMin(x)-dtMin(x.d,x.arr)-(dtMin(x.d,x.arr)<dtMin(x.d,x.dep)-180?1440:0):0,noted=/connect|layover|missed|rebook/i.test((x.note||'')+' '+(n.note||''));
+    if(lay>=0&&(lay<=CONN_H||(lay<=30&&(late>=45||noted))))conn.add(x)}});
   asc.forEach((x,i)=>{seen.add(x.f);seen.add(x.t);if(!conn.has(x))stayed.add(x.t);const p=asc[i-1];if(!p||!conn.has(p)||p.t!==x.f)stayed.add(x.f)});
   return {conn,stayed,transit:new Set([...seen].filter(c=>!stayed.has(c)))}};
 
