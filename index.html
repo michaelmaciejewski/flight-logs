@@ -1032,7 +1032,7 @@ const dmin=m=>Math.abs(m)<60?`${m>0?'+':m<0?'−':''}${Math.abs(m)} min`:sgn(m);
 
 /* home bases: busiest airport per year, merged into eras */
 const HOMES=[{c:'SFO',label:'San Francisco',start:'2005-01-01'},{c:'DEN',label:'Boulder · CU',start:'2018-08-19',move:'Moved to Boulder'},
-  {c:'SFO',label:'San Francisco · summer',start:'2019-05-10',temp:true,move:'Home for the summer'},{c:'DEN',label:'Boulder · CU',start:'2019-08-14',temp:true,move:'Back to Boulder'},
+  {c:'SFO',label:'San Francisco · summer',start:'2019-05-10',temp:true,move:'Home for the summer'},{c:'DEN',label:'Boulder · CU',start:'2019-08-13',temp:true,move:'Back to Boulder'},
   {c:'DEN',label:'Denver',start:'2022-05-15',move:'Moved to Denver'}];
 const ERAS_SHOWN=()=>{const o=[];homeEras().forEach(e=>{if(e.temp)return;const p=o[o.length-1];if(p&&p.label===e.label){p.end=e.end;p.to=e.to;p.f1=e.f1}else o.push({...e})});
   o.forEach((e,i)=>{if(o[i+1]){e.end=o[i+1].start;e.f1=o[i+1].f0;e.to=o[i+1].from}});return o};
@@ -1050,7 +1050,7 @@ const buildTrips=L=>{const eras=homeEras(),yrs=new Set(L.map(x=>x.y)),asc=L.conc
   return T.map(t=>{const a=t.legs[0],b=t.legs[t.legs.length-1],away=[...new Set(t.legs.flatMap(x=>[x.f,x.t]))].filter(c=>c!==t.home);
     const FL=t.legs.filter(x=>!x.ground),CIx=connInfo(FL),stay=away.filter(c=>!CIx.transit.has(c)),far=(stay.length?stay:away.length?away:[a.t]).slice().sort((p,q)=>km(t.home||a.f,q)-km(t.home||a.f,p))[0];
     const notHome=stay.filter(c=>!t.home||km(t.home,c)>60),pick=[];(notHome.length?notHome:stay.length?stay:[far]).forEach(c=>{if(!pick.some(q=>q===c||(AP[q]&&AP[c]&&km(q,c)<25)))pick.push(c)});const cities=[...new Set(pick.map(c=>AP[c]?AP[c][0]:c))],title=cities.length<3?cities.join(' & '):cities.slice(0,-1).join(', ')+' & '+cities.at(-1);
-    const mv=t.legs.length===1&&HOMES.find(e=>e.start===a.d&&e.c===a.t);const ttl=mv?(mv.move||`Moved to ${mv.label.split(' · ')[0]}`):title;
+    const mv=HOMES.find(e=>e.start===a.d&&(t.legs.length===1?e.c===a.t:e.move&&AP[e.c]&&AP[b.t]&&km(e.c,b.t)<60));const ttl=mv?(mv.move||`Moved to ${mv.label.split(' · ')[0]}`):title;
     return {...t,cities,title:ttl,move:!!mv,start:a.d,end:b.d,nights:Math.round((Date.parse(b.d)-Date.parse(a.d))/864e5),dest:far,away,km:FL.reduce((s,x)=>s+x.km,0),flights:FL.length,ground:t.legs.length-FL.length,gkm:t.legs.reduce((s,x)=>s+(x.gkm||0),0),notes:FL.map(x=>x.note).filter(Boolean)}}).reverse()};
 
 /* streaks & gaps */
