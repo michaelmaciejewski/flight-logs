@@ -434,7 +434,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   </section>
 
   <section class="glass card" id="s-compare" data-nav="Year vs year" style="margin-top:14px"><header><h2>Year vs year</h2><span class="yvsel"><select id="yvA" aria-label="First year"></select><button type="button" class="ibtn" id="yvSwap" aria-label="Swap years">⇄</button><select id="yvB" aria-label="Second year"></select></span></header><div id="yvBody" class="yv"></div></section>
-  <section id="s-milestones" data-nav="Home base &amp; milestones" class="glass card" style="margin-top:14px"><div class="hm2"><div><header><h2 id="homeH">Home base</h2><span>Busiest airport each year</span></header><div id="homes" class="homes"></div></div>
+  <section id="s-milestones" data-nav="Home base &amp; milestones" class="glass card" style="margin-top:14px"><div class="hm2"><div><header><h2 id="homeH">Home base</h2><span>Where you lived</span></header><div id="homes" class="homes"></div></div>
       <div><header><h2>Milestones</h2><span>Next goals</span></header><div class="miles" id="miles"></div></div></div></section>
   <section id="s-ontime" data-nav="On-time record" class="glass card" style="margin-top:14px"><header><h2 id="otH">On-time record</h2><span>Actual vs scheduled gate arrival</span></header><div id="otBody" class="ot"></div></section>
   <section id="s-airlines" data-nav="Airlines, fleet &amp; routes" class="row3">
@@ -995,22 +995,22 @@ const sgn=m=>(m>0?'+':m<0?'−':'±')+hm(Math.abs(m)).replace(/^0h /,'');
 const dmin=m=>Math.abs(m)<60?`${m>0?'+':m<0?'−':''}${Math.abs(m)} min`:sgn(m);
 
 /* home bases: busiest airport per year, merged into eras */
-const homeEras=()=>{const ys={},tot=FLOWN.length*2;FLOWN.forEach(x=>{(ys[x.y]=ys[x.y]||[]).push(x.f,x.t)});const yrs=Object.keys(ys).map(Number).sort();let eras=[];
-  const all=count(FLOWN.flatMap(x=>[x.f,x.t]),c=>c),cand=all.filter(([,n])=>n>=tot*0.12).map(([c])=>c);if(!cand.length&&all.length)cand.push(all[0][0]);
-  let prev=null;yrs.forEach(y=>{const cnt=count(ys[y].filter(c=>cand.includes(c)),c=>c);let top=cnt.length?cnt[0][0]:prev;if(cnt.length>1&&cnt[0][1]===cnt[1][1]&&prev&&cnt.some(([c,n])=>c===prev&&n===cnt[0][1]))top=prev;if(!top)top=cand[0];prev=top;
-    const e=eras[eras.length-1];if(e&&e.c===top)e.to=y;else eras.push({c:top,from:y,to:y})});
-  for(let i=1;i<eras.length;i++)eras[i-1].to=Math.max(eras[i-1].to,eras[i].from-1);return eras};
-const homeAt=(eras,y)=>{let h=eras[0]&&eras[0].c;eras.forEach(e=>{if(y>=e.from)h=e.c});return h};
+const HOMES=[{c:'SFO',label:'San Francisco',start:'2005-01-01'},{c:'DEN',label:'Boulder · CU',start:'2018-08-19'},{c:'DEN',label:'Denver',start:'2022-05-15'}];
+const yfrac=d=>{const y=+d.slice(0,4);return y+(Date.parse(d)-Date.UTC(y,0,1))/(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))};
+const homeEras=()=>{const last=FLOWN.length?FLOWN[0].d>FLOWN[FLOWN.length-1].d?FLOWN[0].d:FLOWN[FLOWN.length-1].d:todayISO();
+  return HOMES.map((e,i)=>{const end=HOMES[i+1]?HOMES[i+1].start:todayISO();return {...e,end,from:+e.start.slice(0,4),to:+(HOMES[i+1]?HOMES[i+1].start:last).slice(0,4),f0:yfrac(e.start),f1:HOMES[i+1]?yfrac(HOMES[i+1].start):yfrac(todayISO())}})};
+const homeAt=(eras,y)=>{let h=eras[0]&&eras[0].c;eras.forEach(e=>{if(typeof y==='string'?y>=e.start:y>=e.from)h=e.c});return h};
 
 /* trips: legs grouped until you land back home, or a gap of more than 21 days */
 const buildTrips=L=>{const eras=homeEras(),yrs=new Set(L.map(x=>x.y)),asc=L.concat(GROUND.filter(g=>S.year==='all'||yrs.has(g.y)||g.y===+S.year)).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.dep||'')<(b.dep||'')?-1:1),T=[];let cur=null;
   asc.forEach(x=>{if(cur){const last=cur.legs[cur.legs.length-1],gap=(Date.parse(x.d)-Date.parse(last.d))/864e5;const near=(a,b)=>a===b||city(a)===city(b)||(AP[a]&&AP[b]&&km(a,b)<60),contig=near(last.t,x.f),fromHome=cur.home&&near(cur.home,x.f);if(contig?gap>120:(gap>30||fromHome)){T.push(cur);cur=null}}
-    if(!cur)cur={legs:[],home:homeAt(eras,x.y)};cur.legs.push(x);if(x.t===cur.home||city(x.t)===city(cur.home||'')||(cur.home&&AP[cur.home]&&km(cur.home,x.t)<60)){T.push(cur);cur=null}});
+    if(!cur)cur={legs:[],home:homeAt(eras,x.d)};cur.legs.push(x);if(x.t===cur.home||city(x.t)===city(cur.home||'')||(cur.home&&AP[cur.home]&&km(cur.home,x.t)<60)){T.push(cur);cur=null}});
   if(cur)T.push(cur);
   return T.map(t=>{const a=t.legs[0],b=t.legs[t.legs.length-1],away=[...new Set(t.legs.flatMap(x=>[x.f,x.t]))].filter(c=>c!==t.home);
     const FL=t.legs.filter(x=>!x.ground),CIx=connInfo(FL),stay=away.filter(c=>!CIx.transit.has(c)),far=(stay.length?stay:away.length?away:[a.t]).slice().sort((p,q)=>km(t.home||a.f,q)-km(t.home||a.f,p))[0];
     const notHome=stay.filter(c=>!t.home||km(t.home,c)>60),pick=[];(notHome.length?notHome:stay.length?stay:[far]).forEach(c=>{if(!pick.some(q=>q===c||(AP[q]&&AP[c]&&km(q,c)<60)))pick.push(c)});const cities=[...new Set(pick.map(c=>AP[c]?AP[c][0]:c))],title=cities.length<3?cities.join(' & '):cities.slice(0,-1).join(', ')+' & '+cities.at(-1);
-    return {...t,cities,title,start:a.d,end:b.d,nights:Math.round((Date.parse(b.d)-Date.parse(a.d))/864e5),dest:far,away,km:FL.reduce((s,x)=>s+x.km,0),flights:FL.length,ground:t.legs.length-FL.length,notes:FL.map(x=>x.note).filter(Boolean)}}).reverse()};
+    const mv=t.legs.length===1&&HOMES.find(e=>e.start===a.d&&e.c===a.t);const ttl=mv?`Moved to ${mv.label.split(' · ')[0]}`:title;
+    return {...t,cities,title:ttl,move:!!mv,start:a.d,end:b.d,nights:Math.round((Date.parse(b.d)-Date.parse(a.d))/864e5),dest:far,away,km:FL.reduce((s,x)=>s+x.km,0),flights:FL.length,ground:t.legs.length-FL.length,notes:FL.map(x=>x.note).filter(Boolean)}}).reverse()};
 
 /* streaks & gaps */
 const streaks=L=>{const asc=L.slice().sort((a,b)=>a.d<b.d?-1:1),t=asc.map(x=>Date.parse(x.d));let best=[0,0,0],j=0;
@@ -1100,9 +1100,9 @@ const renderTrips=L=>{const CI=connInfo(L);
 const renderInsights=L=>{
   /* home bases band */
   const eras=homeEras(),y0=SPAN[0],y1=SPAN[SPAN.length-1]+1,pct=y=>(y-y0)/(y1-y0)*100,cols=['var(--cyan)','var(--coral)','var(--blue)','#a3e635'];
-  $('homes').innerHTML=`<div class="band2">${eras.map((e,i)=>`<div class="era" style="left:${pct(e.from)}%;width:${pct(e.to+1)-pct(e.from)}%;--c:${cols[i%cols.length]}" data-tip="${e.c} · ${AP[e.c]?AP[e.c][0]:''} · ${e.from}–${e.to}"><b>${e.c}</b><span>${e.from}${e.to>e.from?'–'+String(e.to).slice(2):''}</span></div>`).join('')}</div><div class="axis">${SPAN.filter((y,i)=>y%5===0||i===0).map(y=>`<span style="left:${pct(y)}%">${y}</span>`).join('')}</div>`;
-  $('homes').insertAdjacentHTML('beforeend',`<ul class="eras">${eras.map((e,i)=>{const F=FLOWN.filter(x=>x.y>=e.from&&x.y<=e.to),top=count(F.flatMap(x=>[x.f,x.t]).filter(c=>c!==e.c),c=>c).slice(0,3).map(([c])=>c);return `<li style="--c:${cols[i%cols.length]}"><b>${e.c}</b> ${esc(AP[e.c]?AP[e.c][0]:'')} · ${e.from}–${e.to}<small>${F.length} flights · ${dist(F.reduce((s,x)=>s+x.km,0))}${top.length?' · most to '+top.join(', '):''}</small></li>`}).join('')}</ul><p class="sub2" style="margin-top:8px">Inferred from your busiest airport each year.</p>`);
-  $('homeH').textContent=eras.length>1?`Home base · ${eras.map(e=>e.c).join(' → ')}`:'Home base';
+  $('homes').innerHTML=`<div class="band2">${eras.map((e,i)=>`<div class="era" style="left:${Math.max(0,pct(e.f0))}%;width:${Math.min(100,pct(e.f1))-Math.max(0,pct(e.f0))}%;--c:${cols[i%cols.length]}" data-tip="${esc(e.label)} (${e.c}) · ${dlabel(e.start)} – ${i<eras.length-1?dlabel(e.end):'now'}"><b>${esc(e.label.split(' · ')[0])}</b><span>${e.from}${e.to>e.from?'–'+String(e.to).slice(2):''}</span></div>`).join('')}</div><div class="axis">${SPAN.filter((y,i)=>y%5===0||i===0).map(y=>`<span style="left:${pct(y)}%">${y}</span>`).join('')}</div>`;
+  $('homes').insertAdjacentHTML('beforeend',`<ul class="eras">${eras.map((e,i)=>{const F=FLOWN.filter(x=>x.d>=e.start&&x.d<e.end),top=count(F.flatMap(x=>[x.f,x.t]).filter(c=>c!==e.c),c=>c).slice(0,3).map(([c])=>c);return `<li style="--c:${cols[i%cols.length]}"><b>${e.c}</b> ${esc(e.label)} · ${MON[+e.start.slice(5,7)-1]} ${e.from} – ${i<eras.length-1?MON[+e.end.slice(5,7)-1]+' '+e.end.slice(0,4):'now'}<small>${F.length} flights · ${dist(F.reduce((s,x)=>s+x.km,0))}${top.length?' · most to '+top.join(', '):''}</small></li>`}).join('')}</ul><p class="sub2" style="margin-top:8px">Trips start and end at your home airport for each period.</p>`);
+  $('homeH').textContent=`Home base · ${eras.map(e=>e.label.split(' · ')[0]).join(' → ')}`;
   /* milestones */
   const tk=L.reduce((s,x)=>s+x.km,0),laps=tk/40075,ports=new Set(L.flatMap(x=>[x.f,x.t])).size,ctry=new Set(L.flatMap(x=>[x.f,x.t]).map(c=>AP[c][4])).size,nx=(v,steps)=>steps.find(s=>s>v)||Math.ceil((v+1)/100)*100;
   const nl=Math.floor(laps)+1,np=nx(ports,[10,20,25,30,40,50,75,100]),nc=nx(ctry,[5,10,15,20,25,30,50]),nf=nx(L.length,[10,25,50,100,150,200,250,300,400,500]);
