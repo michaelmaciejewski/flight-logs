@@ -32,7 +32,7 @@ function doGet(e) {
   var out;
   try {
     out = p.range ? { ok: true, values: read_(p.range) }
-                  : { ok: true, values: read_("'" + MAIN + "'!A:Z"), coords: read_('Coords!A:C'), ground: readOpt_('Ground!A:E') };
+                  : { ok: true, values: read_("'" + MAIN + "'!A:Z"), coords: read_('Coords!A:C'), ground: readOpt_('Ground!A:K') };
   } catch (err) {
     out = { ok: false, code: 'tool_error', error: String((err && err.message) || err) };
   }
