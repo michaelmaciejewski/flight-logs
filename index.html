@@ -326,6 +326,14 @@ html.share .priv{display:none!important}
 .acard .av i{font-style:normal;color:var(--mute)}
 .acard.locked{opacity:.55;border-style:dashed}.acard.locked::before{background:var(--track)}
 @media(max-width:640px){.coll{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.acard{padding:11px}.acard .an{font-size:18px}.acard .av span{font-size:10px;padding:1px 6px}.globe{height:340px}}
+/* lighter route map: stats in one row on top, shorter map below */
+#s-map.bento{grid-template-columns:minmax(0,1fr)}
+#s-map .kpis{order:-1;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#s-map .kpi{padding:12px 12px 8px}
+#s-map .spark{height:24px}
+#s-map .mapcard{min-height:clamp(300px,44vh,430px)}
+@media(max-width:1100px){#s-map .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){#s-map .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#s-map .mapcard{min-height:300px}}
 
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
