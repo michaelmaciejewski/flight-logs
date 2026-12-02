@@ -1055,7 +1055,7 @@ const buildTrips=L=>{const eras=homeEras(),yrs=new Set(L.map(x=>x.y)),asc=L.conc
   T.forEach(t=>{const o=[];t.legs.forEach((x,k)=>{const p=t.legs[k-1];if(p&&p.t!==x.f&&AP[p.t]&&AP[x.f]&&AP[p.t][4]==='United States'&&AP[x.f][4]==='United States'&&km(p.t,x.f)>25)o.push({d:x.d,y:x.y,f:p.t,t:x.f,mode:'Drive',note:'Assumed drive',implied:true,ground:true,dep:'',km:0,fn:'',gkm:roadKm(p.t,x.f)});o.push(x)});t.legs=o});
   return T.map(t=>{const a=t.legs[0],b=t.legs[t.legs.length-1],away=[...new Set(t.legs.flatMap(x=>[x.f,x.t]))].filter(c=>c!==t.home);
     const FL=t.legs.filter(x=>!x.ground),CIx=connInfo(FL),stay=away.filter(c=>!CIx.transit.has(c)),far=(stay.length?stay:away.length?away:[a.t]).slice().sort((p,q)=>km(t.home||a.f,q)-km(t.home||a.f,p))[0];
-    const passThru=c=>{let pass=false,night=false;t.legs.forEach((x,k)=>{const n=t.legs[k+1];if(x.t===c){if(n&&n.f===c&&n.d===x.d&&(x.ground||n.ground))pass=true;else if(n&&n.d>x.d)night=true}});return pass&&!night};const notHome=stay.filter(c=>(!t.home||km(t.home,c)>60)&&!passThru(c)),pick=[];(notHome.length?notHome:stay.length?stay:[far]).forEach(c=>{if(!pick.some(q=>q===c||(AP[q]&&AP[c]&&km(q,c)<25)))pick.push(c)});const cities=[...new Set(pick.map(c=>AP[c]?AP[c][0]:c))],title=cities.length<3?cities.join(' & '):cities.slice(0,-1).join(', ')+' & '+cities.at(-1);
+    const passThru=c=>{let pass=false,night=false;t.legs.forEach((x,k)=>{const n=t.legs[k+1];if(x.t===c){if(n&&n.f===c&&n.d===aDay(x)&&(x.ground||n.ground))pass=true;else if(n&&n.d>aDay(x))night=true}});return pass&&!night};const notHome=stay.filter(c=>(!t.home||km(t.home,c)>60)&&!passThru(c)),pick=[];(notHome.length?notHome:stay.length?stay:[far]).forEach(c=>{if(!pick.some(q=>q===c||(AP[q]&&AP[c]&&km(q,c)<25)))pick.push(c)});const cities=[...new Set(pick.map(c=>AP[c]?AP[c][0]:c))],title=cities.length<3?cities.join(' & '):cities.slice(0,-1).join(', ')+' & '+cities.at(-1);
     const mv=HOMES.find(e=>e.start===a.d&&(t.legs.length===1?e.c===a.t:e.move&&AP[e.c]&&AP[b.t]&&km(e.c,b.t)<60));const ttl=mv?(mv.move||`Moved to ${mv.label.split(' · ')[0]}`):title;
     return {...t,cities,title:ttl,move:!!mv,start:a.d,end:b.d,nights:Math.round((Date.parse(b.d)-Date.parse(a.d))/864e5),dest:far,away,km:FL.reduce((s,x)=>s+x.km,0),flights:FL.length,ground:t.legs.length-FL.length,gkm:t.legs.reduce((s,x)=>s+(x.gkm||0),0),notes:FL.map(x=>x.note).filter(Boolean)}}).reverse()};
 
@@ -1312,6 +1312,7 @@ $('cxLink').addEventListener('click',async()=>{const l=setupLink();
 const CONN_H=12;
 const dtMin=(d,t)=>Date.parse(d+'T'+(t||'12:00')+':00Z')/6e4;
 const arrMin=x=>{if(x.aArr)return Date.parse(x.aArr.replace(' ','T')+':00Z')/6e4;let a=dtMin(x.d,x.arr||x.dep);if(x.arr&&x.dep&&dtMin(x.d,x.arr)<dtMin(x.d,x.dep)-180)a+=1440;return a};
+const aDay=x=>x.ground?x.d:new Date(arrMin(x)*6e4).toISOString().slice(0,10);
 const depMin=x=>x.aDep?Date.parse(x.aDep.replace(' ','T')+':00Z')/6e4:dtMin(x.d,x.dep);
 const connInfo=L=>{const asc=L.slice().sort((a,b)=>depMin(a)-depMin(b)),conn=new Set(),stayed=new Set(),seen=new Set();
   asc.forEach((x,i)=>{const n=asc[i+1];if(n&&(n.f===x.t||city(n.f)===city(x.t))){const lay=(depMin(n)-arrMin(x))/60,late=x.aArr&&x.arr?arrMin(x)-dtMin(x.d,x.arr)-(dtMin(x.d,x.arr)<dtMin(x.d,x.dep)-180?1440:0):0,noted=/connect|layover|missed|rebook/i.test((x.note||'')+' '+(n.note||''));
@@ -1356,7 +1357,7 @@ const driveStates=(f,t)=>{const k=f+'>'+t;if(DRV_CACHE[k])return DRV_CACHE[k];co
   for(let j=1;j<P.length;j++){const p=P[j-1],q=P[j],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/0.12));for(let i=0;i<=n;i++){const u=i/n,s=stAt(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u);if(s)o.add(s)}}
   return DRV_CACHE[k]=o};
 /* nights: a leg arriving somewhere and the next leg leaving on a later date = a night there */
-const nightPlaces=T=>{const o=[];T.forEach(t=>t.legs.forEach((x,k)=>{const n=t.legs[k+1];if(n&&n.d>x.d)o.push({c:x.t,road:!!x.ground})}));return o};
+const nightPlaces=T=>{const o=[];T.forEach(t=>t.legs.forEach((x,k)=>{const n=t.legs[k+1];if(n&&n.d>aDay(x))o.push({c:x.t,road:!!x.ground})}));return o};
 const stayStates=T=>{const flown=new Set(),road=new Set();nightPlaces(T).forEach(p=>{const s=placeState(p.c);if(s)(p.road?road:flown).add(s)});return {flown,road}};
 const drivesOf=L=>buildTrips(L).flatMap(t=>t.legs.filter(x=>x.ground));
 const roadMode=x=>x.mode==='Train'?'🚆':x.mode==='Bus'?'🚌':x.mode==='Ferry'?'⛴':'🚗';
