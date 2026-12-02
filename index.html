@@ -350,13 +350,17 @@ html.share .priv{display:none!important}
 .roadmap .st.dv{fill:color-mix(in srgb,var(--coral) 30%,var(--track))}
 .roadmap .dr{fill:none;stroke:var(--coral);stroke-width:2.6;stroke-linecap:round}
 .roadmap .dr.imp{stroke-dasharray:5 5;opacity:.75}
+.roadmap .dr.real{stroke-width:2.2;stroke-linejoin:round}
 .roadmap .dr:hover{stroke-width:4.5}
 .roadmap .rp circle{fill:light-dark(#fff,#0b1220);stroke:var(--coral);stroke-width:2.2}
 .roadmap .rp text{font:600 11px Geist,sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(rgba(255,255,255,.85),rgba(8,14,22,.85));stroke-width:3px}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rlist li{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--glass2);border:1px solid var(--stroke)}
 .rlist b{font-size:14px}
-.usmap .st.d{fill:color-mix(in srgb,var(--coral) 38%,var(--track))}
+.usmap .st.r{fill:color-mix(in srgb,var(--coral) 70%,var(--track))}
+.usmap .st.d{fill:color-mix(in srgb,var(--coral) 25%,var(--track));stroke-dasharray:3 3}
+.ulegend .lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.ulegend .lg.v{background:var(--cyan)}.ulegend .lg.r{background:color-mix(in srgb,var(--coral) 70%,var(--track))}.ulegend .lg.d{background:color-mix(in srgb,var(--coral) 25%,var(--track))}.ulegend .lg.t{background:color-mix(in srgb,var(--cyan) 22%,var(--track))}
 .ulegend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin-top:8px}
 .ulegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 @media(max-width:980px){.road{grid-template-columns:minmax(0,1fr)}.rstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -924,7 +928,7 @@ const showQr=()=>{const go=()=>{try{const q=qrcode(0,'M');q.addData(setupLink())
 const openCx=()=>{const d=$('cx');$('cxU').value=GS.url;$('cxK').value=GS.key||'';$('cxCopy').hidden=!!API_URL;
   $('cxOn').hidden=!GS.key;$('cxSteps').hidden=!!GS.key||!!API_URL;$('cxH').textContent=GS.key?'Connect another device':API_URL?'Enter your PIN':'Connect your Google Sheet';$('cxUL').hidden=!!API_URL&&GS.url===API_URL;$('cxQr').hidden=true;if(GS.key)showQr();$('cxMsg').textContent=GS.key?'Connected on this device — you can add, edit and delete flights.':API_URL?'Enter your PIN once and this device stays connected.':'';setTimeout(()=>{if(!GS.key)$('cxK').focus()},50);if(d.showModal)d.showModal();else d.setAttribute('open','')};
 let mcp=null,live={v:null,c:null,at:0},isLive=false,copyAt=0,GROUND=[];
-const setGround=v=>{(v||[]).slice(1).forEach(r=>{const c=String(r&&r[6]||'').trim().toUpperCase(),la=parseFloat(r&&r[8]),lo=parseFloat(r&&r[9]);if(c&&isFinite(la)&&isFinite(lo)&&!AP[c])AP[c]=[String(r[7]||c),String(r[7]||c),la,lo,String(r[10]||'United States'),'place']});GROUND=(v||[]).slice(1).filter(r=>r&&/^\d{4}-\d\d-\d\d/.test(r[0]||'')&&r[1]&&r[2]).map(r=>({d:String(r[0]).slice(0,10),y:+String(r[0]).slice(0,4),f:String(r[1]).trim().toUpperCase(),t:String(r[2]).trim().toUpperCase(),mode:(r[3]||'Drive').trim(),note:r[4]||'',ground:true,dep:'',km:0,fn:''})).filter(g=>AP[g.f]&&AP[g.t]).map(g=>({...g,gkm:km(g.f,g.t)*1.25}))};
+const setGround=v=>{(v||[]).slice(1).forEach(r=>{const c=String(r&&r[6]||'').trim().toUpperCase(),la=parseFloat(r&&r[8]),lo=parseFloat(r&&r[9]);if(c&&isFinite(la)&&isFinite(lo)&&!AP[c])AP[c]=[String(r[7]||c),String(r[7]||c),la,lo,String(r[10]||'United States'),'place']});GROUND=(v||[]).slice(1).filter(r=>r&&/^\d{4}-\d\d-\d\d/.test(r[0]||'')&&r[1]&&r[2]).map(r=>({d:String(r[0]).slice(0,10),y:+String(r[0]).slice(0,4),f:String(r[1]).trim().toUpperCase(),t:String(r[2]).trim().toUpperCase(),mode:(r[3]||'Drive').trim(),note:r[4]||'',ground:true,dep:'',km:0,fn:''})).filter(g=>AP[g.f]&&AP[g.t]).map(g=>({...g,gkm:roadKm(g.f,g.t)}))};
 const setSync=(state,text,tipTxt)=>{const b=$('sync');b.dataset.state=state;$('syncT').textContent=text;b.dataset.tip=tipTxt||'';
   $('addB').disabled=false;$('addB').dataset.tip=GS.key?'':'Connect your sheet to add flights'};
 const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
@@ -1046,7 +1050,7 @@ const buildTrips=L=>{const eras=homeEras(),yrs=new Set(L.map(x=>x.y)),asc=L.conc
   asc.forEach(x=>{if(cur){const last=cur.legs[cur.legs.length-1],gap=(Date.parse(x.d)-Date.parse(last.d))/864e5;const near=(a,b)=>a===b||city(a)===city(b)||(AP[a]&&AP[b]&&km(a,b)<60),contig=near(last.t,x.f),fromHome=cur.home&&near(cur.home,x.f);if(contig?gap>120:(gap>30||fromHome)){T.push(cur);cur=null}}
     if(!cur)cur={legs:[],home:homeAt(eras,x.d)};cur.legs.push(x);if(x.t===cur.home||city(x.t)===city(cur.home||'')||(cur.home&&AP[cur.home]&&km(cur.home,x.t)<60)){T.push(cur);cur=null}});
   if(cur)T.push(cur);
-  T.forEach(t=>{const o=[];t.legs.forEach((x,k)=>{const p=t.legs[k-1];if(p&&p.t!==x.f&&AP[p.t]&&AP[x.f]&&AP[p.t][4]==='United States'&&AP[x.f][4]==='United States'&&km(p.t,x.f)>25)o.push({d:x.d,y:x.y,f:p.t,t:x.f,mode:'Drive',note:'Assumed drive',implied:true,ground:true,dep:'',km:0,fn:'',gkm:km(p.t,x.f)*1.25});o.push(x)});t.legs=o});
+  T.forEach(t=>{const o=[];t.legs.forEach((x,k)=>{const p=t.legs[k-1];if(p&&p.t!==x.f&&AP[p.t]&&AP[x.f]&&AP[p.t][4]==='United States'&&AP[x.f][4]==='United States'&&km(p.t,x.f)>25)o.push({d:x.d,y:x.y,f:p.t,t:x.f,mode:'Drive',note:'Assumed drive',implied:true,ground:true,dep:'',km:0,fn:'',gkm:roadKm(p.t,x.f)});o.push(x)});t.legs=o});
   return T.map(t=>{const a=t.legs[0],b=t.legs[t.legs.length-1],away=[...new Set(t.legs.flatMap(x=>[x.f,x.t]))].filter(c=>c!==t.home);
     const FL=t.legs.filter(x=>!x.ground),CIx=connInfo(FL),stay=away.filter(c=>!CIx.transit.has(c)),far=(stay.length?stay:away.length?away:[a.t]).slice().sort((p,q)=>km(t.home||a.f,q)-km(t.home||a.f,p))[0];
     const notHome=stay.filter(c=>!t.home||km(t.home,c)>60),pick=[];(notHome.length?notHome:stay.length?stay:[far]).forEach(c=>{if(!pick.some(q=>q===c||(AP[q]&&AP[c]&&km(q,c)<25)))pick.push(c)});const cities=[...new Set(pick.map(c=>AP[c]?AP[c][0]:c))],title=cities.length<3?cities.join(' & '):cities.slice(0,-1).join(', ')+' & '+cities.at(-1);
@@ -1131,7 +1135,7 @@ const renderTrips=L=>{const CI=connInfo(L);let RN=false;const plab2=c=>RN&&AP[c]
   let lastY=null;const yc=count(T,t=>t.start.slice(0,4));
   $('trips').innerHTML=shown.map((t,i)=>{const yh=S.allTrips&&t.start.slice(0,4)!==lastY?(lastY=t.start.slice(0,4),`<h3 class="tyear">${lastY}<small>${(yc.find(c=>c[0]===lastY)||[0,0])[1]} trips</small></h3>`):'';const share=S.share;const dates=share?`${MON[+t.start.slice(5,7)-1]} ${t.start.slice(0,4)}`:`${dlabel(t.start).replace(/, \d{4}$/,'')}${t.end!==t.start?' – '+dlabel(t.end):', '+t.start.slice(0,4)}`;
     const route=[t.legs[0].f,...t.legs.map(x=>x.t)].join(' → ');
-    return yh+`<button type="button" class="trip glass${S.tripKey===t.start+route?' on':''}" data-i="${i}"><span class="tt">${esc(t.title)}</span><span class="td">${dates}</span><span class="tr mono">${(RN=!t.flights,'')}${t.legs.map((x,k)=>(k?(t.legs[k-1].t!==x.f?` · ${plab2(x.f)}`:''):plab2(x.f))+`<span class="${x.ground?(x.implied?'gnd imp':'gnd'):'arw'}"${x.ground?` data-tip="${esc(x.mode)}${x.note?' · '+esc(x.note):''}"`:''}>${x.ground?(x.mode==='Train'?' 🚆 ':x.mode==='Bus'?' 🚌 ':x.mode==='Ferry'?' ⛴ ':' 🚗 '):' → '}</span>`+(k<t.legs.length-1&&!x.ground&&CI.conn.has(x)?`<span class="via" data-tip="Connection in ${esc(city(x.t))}">${x.t}</span>`:plab2(x.t))).join('')}</span><span class="tm"><span>${t.flights?`${t.flights} flight${t.flights!==1?'s':''}`:''}${t.ground?`${t.flights?' · ':''}${t.ground} ${t.legs.find(x=>x.ground).mode.toLowerCase()}${t.ground>1?'s':''}`:''}${(()=>{const n=t.legs.filter((x,k)=>!x.ground&&k<t.legs.length-1&&CI.conn.has(x)).length;return n?` · ${n} connection${n>1?'s':''}`:''})()}</span><span>${t.nights?t.nights+' night'+(t.nights>1?'s':''):'same day'}</span><span>${t.flights?dist(t.km):''}${t.gkm?`${t.flights?' + ':''}≈ ${dist(t.gkm)} driven`:''}</span></span>${!share&&t.notes.length?`<span class="tn">“${esc(t.notes[0])}”</span>`:''}</button>`}).join('')||'<p class="sub2">No trips for this filter.</p>';
+    return yh+`<button type="button" class="trip glass${S.tripKey===t.start+route?' on':''}" data-i="${i}"><span class="tt">${esc(t.title)}</span><span class="td">${dates}</span><span class="tr mono">${(RN=!t.flights,'')}${t.legs.map((x,k)=>(k?(t.legs[k-1].t!==x.f?` · ${plab2(x.f)}`:''):plab2(x.f))+`<span class="${x.ground?(x.implied?'gnd imp':'gnd'):'arw'}"${x.ground?` data-tip="${esc(x.mode)}${x.note?' · '+esc(x.note):''}"`:''}>${x.ground?(x.mode==='Train'?' 🚆 ':x.mode==='Bus'?' 🚌 ':x.mode==='Ferry'?' ⛴ ':' 🚗 '):' → '}</span>`+(k<t.legs.length-1&&!x.ground&&CI.conn.has(x)?`<span class="via" data-tip="Connection in ${esc(city(x.t))}">${x.t}</span>`:plab2(x.t))).join('')}</span><span class="tm"><span>${t.flights?`${t.flights} flight${t.flights!==1?'s':''}`:''}${t.ground?`${t.flights?' · ':''}${t.ground} ${t.legs.find(x=>x.ground).mode.toLowerCase()}${t.ground>1?'s':''}`:''}${(()=>{const n=t.legs.filter((x,k)=>!x.ground&&k<t.legs.length-1&&CI.conn.has(x)).length;return n?` · ${n} connection${n>1?'s':''}`:''})()}</span><span>${t.nights?t.nights+' night'+(t.nights>1?'s':''):'same day'}</span><span>${t.flights?dist(t.km):''}${t.gkm?`${t.flights?' + ':''}${t.legs.some(x=>x.ground&&!routeOf(x.f,x.t))?'≈ ':''}${dist(t.gkm)} driven`:''}</span></span>${!share&&t.notes.length?`<span class="tn">“${esc(t.notes[0])}”</span>`:''}</button>`}).join('')||'<p class="sub2">No trips for this filter.</p>';
   $('tripMore').hidden=T.length<=8;$('tripMore').textContent=S.allTrips?'Show fewer trips':`Show all ${T.length} trips`;$('tripMore').setAttribute('aria-expanded',!!S.allTrips);
   $('trips').querySelectorAll('.trip').forEach(b=>b.addEventListener('click',()=>{const t=shown[+b.dataset.i],key=t.start+[t.legs[0].f,...t.legs.map(x=>x.t)].join(' → ');
     if(!t.flights)return toast('Road trip — nothing to show on the flight map');
@@ -1334,26 +1338,38 @@ const ALB=(()=>{const R=Math.PI/180,p0=29.5*R,p1=45.5*R,sy0=Math.sin(p0),n=(sy0+
   const raw=(x,y)=>{const r=Math.sqrt(c-2*n*Math.sin(y))/n;return [r*Math.sin(x*n),r0-r*Math.cos(x*n)]};
   const k=1000,cc=raw(-0.6*R,38.7*R),dx=480-k*cc[0],dy=300+k*cc[1];
   return (lo,la)=>{let l=lo+96;l=((l+180)%360+360)%360-180;const p=raw(l*R,la*R);return [dx+k*p[0],dy-k*p[1]]}})();
+/* real road routes (Mapbox Directions), keyed FROM>TO: [road km, encoded path] */
+const ROUTES={"DEN>ORD":[1590,"kliWfl{~@?jCsI?oAf@oAkC_NS?wBgE??cQkbBRSbBcaBciHoZosJskHsvJw~EkeWjComRjxFs}SvVcrKs~Aw~JjCcc_@wuBkvGocCwiCwG{sB{eDkkEbBkkYg|@kqG{c@sIRooBoZ{xe@n}@s|Vzc@oUs~A_kCocCkmSSoeGfaAoaDwj@ocHwBwBwe@f@c[g^sDwBbBnUbBjC?S"],"FOSTERCITY>SALTLAKE":[1220,"kq|UjbsiAg@nAS{@_l@wfBkC{E{@g@{_B~qBkH~Mkk@~CoxEs|BsnDonEce@{}Bwj@otB{kKgdLoZ{`Ika@ojBcrAsSwLgqC?wGsq@gjI_vEg{HwmFstFkcDgh@kp@gsBgxB_oAc|AkuEjbGgvMsv@c{Dve@oyBon@w~EgqCcyE{dBkpJ~WsuHjkE_wGzJotQg|@cxC~bBgoIsb@knA_XodEnAkC?wGcB??{@"],"SALTLAKE>BOULDER":[843,"sb{WzjhcAg@??{@bB??vLrScBbGos@_ScyEg|@ct@soAz^wlDkiFwmAo_OshBslEnFopI_cB{gHve@g|JwaBwrPfTs`P~{Gc|PvmAgEz_G{_GvBce@?kz@?gOj}KcGnARSfbC~\\b`@fOoA?bQ?R"],"BOULDER>OMAHA":[894,"kplWjag_A?oFvo@knAz@cB{^sjAfh@sfCbB_DkCnFowCcyEkdAs`P{pFwpGs~Aw{DgyD_lTjCwnRjxFs}SvVcrKs~Aw~JjCcc_@wuBkvGocCwiC_DwmASwBkRcBcBkHvBoA"],"OMAHA>STCHARLES":[691,"sxdXjvpy@g@g@?oAg@_IRcBbLwBz@SS{m@wbDszCbBkkYg|@kqG{c@sIRooBoZ{xe@n}@s|Vzc@oUwnCowHksAwyTkC?S{TcB?zEcyE{E?SkR"],"STCHARLES>LINCOLN":[778,"gsqXbx{t@??RjRfE?gEbyEbB?RzTbB?rtAvyTbnCvnHSvBsb@zYo}@biWwBz~]r]~|Ib`@~CvBrNf|@~gGcB~kYzeDr_D~Cb}CztDjzEfh@bgDz@bBf@z@~\\kC?wB"],"LINCOLN>BOULDER":[807,"wc|Wjv_z@nA?vB~WgEnFgEff_@~}Ab{NcVrwGkmDfpK{zAbmKz|@vfVzoDzmOviHfrJvcA~_Pb}CvhFf@bB{JwB_b@buB~\\~iAwo@zpA?nF?R"],"BOULDER>SALTLAKE":[847,"kplWjag_A?oFvo@knAz@cBg^_oAf@cBs_Ng@oAS?nP?~z@wBbe@{_Gz_GwmA~C_|Gj}P{TnbPjbBzpPwe@f|JjbBzgH{EnpIrhBfmEvmAn_OvlDvhFfpAg^b~@zw@vLzdGkCvB{E?g@?gEsDg@S{E??{@"],"SALTLAKE>CARSON":[882,"sb{WzjhcAg@??{@bB??vLcG~tCvj@nbAnU~_AwaBjmIr{@zvC{JjvQ_lEbuGwVruHzdB~pJfqCbyEn}@jsPo`GzxLn{AvtEfxB~nAbo@~qBfzFnoBvoJzjNRbBrDrD{@~M~vBgO~HnZvnCfvHvB?"],"CARSON>PINEMTNLAKE":[220,"o|{VjebhAfE?~vBnFvB?b[?jsAb[fzAo}@bsCf}GfcErvEzEnF~p@s{@~R{JvQjMjCvBnZsInd@_tAsNgm@_NgE"],"PINEMTNLAKE>FOSTERCITY":[216,"_pbVj}jhARg@{@Sf@wBf@?vLzJfOj\\SzO{c@jsAsIv`@nlAj_FkRrvEjCg@~CjWbGz|@jp@b}MRjRrX{Oz@g@zOv`@Rf@b`@rjARz@z@kCz@f@SR"],"FOSTERCITY>SLTAHOE":[326,"kq|UjbsiAg@nAS{@_l@wfBkC{E{@g@{_B~qBkH~Mkk@~CoxEs|BsnDonEce@{}BjHox@{tD{n[_DgEw`@_D{O{O"],"SLTAHOE>SALTLAKE":[935,"opwVrhfhAwwA{Tc[{xB{zFvVoAoP?wGsq@gjI_vEg{HwmFstFkcDgh@kp@gsBgxB_oAc|AkuEjbGgvMsv@c{Dve@oyBon@w~EgqCcyE{dBkpJ~WsuHjkE_wGzJotQg|@cxC~bBgoIsb@knA_XodEnAkC?wGcB??{@"],"BOULDER>MOAB":[580,"kplWjag_A?oFzE?jCf@~hDod@jC{@_]jlGvmArcGfuAvhA_yAn{AvVzuA_`ArzCz_B~rIbVnxJn{AjfEv}CfdB~CjkE{kAv}Cb[n~Bn|Cb{DkCnvF?vBnnEsaCvVsb@?S"],"MOAB>LAS":[747,"ckpVvszaA?RgfFfeDs]~dFbsCvpVgkAvfBsb@b{Df|EjgG?veEnoGrInkIfoIvjEj}AbiCjmDrSfJreFf}Qv{Ir{Jf@?f@kRvBg@~Cz@z@{@R?"],"LAS>SAN":[537,"{v_Un~geASSnKnA?bQ~HRvbInwCni@fYvy@vuGfeD~zEzgCvqNnpIzdGzaAgc@z@g@fr@{|@v|AvQb`@{^z@kCbbDolAr}Nwe@b~@v`@f@RnArSRvBvGkHz@cBf@f@Rz@nAz@"],"SAN>AVILA":[510,"kj~Rj{ofA?f@{@Sg@SR{@?{@oA{@?Ro`BfYwuGftD_wB~bBgh@~dAgeD~wIsnDfpA_DSzEjkE{pAz{HguAz`Dgc@r~K{gCgh@{lHrnIoAz@SzORbB"],"AVILA>FOSTERCITY":[354,"obnTn`uhAR?SRg@?wBwG_DcLgpAwo@wpG~p@saRjvQcbDk_AorCv_CkaEfjIg@RgE_IScBRoAz@f@SR"],"FOSTERCITY>PINEMTNLAKE":[217,"kq|UjbsiAg@nAS{@_l@wfBkC{E{@g@sXbVoAgOc`@siIRkk@oZwzBf@gh@?c[{EcBoARjR_vEolAk_Fnn@cuBsNgm@_NgE"],"PINEMTNLAKE>SALTLAKE":[1130,"_pbVj}jhARg@{@Sf@wBf@?vLzJfOj\\SzO{c@jsAc[fJkCwB{`DooG{dBk_ASk{GsjFj_Ag@g@w~@gaFgmJfT_wBfOwBvGwoJ_lOwwFklBsq@otB_wBcmAk}AgwEjbGgvMsv@c{Dve@oyBon@w~EgqCcyE{dBkpJ~WsuHjkE_wGzJotQg|@cxC~bBgoIsb@knA_XodEnAkC?wGcB??{@"],"LAX>SAN":[198,"k}uS~sggA?gErDg@nAgJRoAzE{@bLSnPkRzEc`@~RoU?c[~Mgw@zOcQRwV~k@g|@vGc[fYoZzTk\\~M{r@~Ro_@v`@oK~RjHrSka@r]_S~f@w~@bmAogAfxBkdA~z@kRfh@fE~\\cQbVcBnFkHz@cBf@f@Rz@nAz@"],"JFK>ALB":[297,"czxWr}_l@g@f@g@vBgJkC_I{^ka@{@o_@nd@wQzOkH~a@g@bBc~@gTkRzEct@kWgJr`AoPjWgJ~{B_SzTsl@cBwo@g^chAsg@sv@vB_q@vGwzBkW{|@~C{tIk~CczB_Nsg@rg@cBSg^wj@oAoAS?{@jCvBbBSnK"]};
+const decPath=e=>{const o=[];let i=0,x=0,y=0;const nx=()=>{let r=0,s=0,b;do{b=e.charCodeAt(i++)-63;r|=(b&31)<<s;s+=5}while(b>=32);return r&1?~(r>>1):r>>1};while(i<e.length){y+=nx();x+=nx();o.push([x/1e4,y/1e4])}return o};
+const RCACHE={};
+const routeOf=(f,t)=>{const k=f+'>'+t;if(k in RCACHE)return RCACHE[k];let r=ROUTES[k],rev=false;if(!r&&ROUTES[t+'>'+f]){r=ROUTES[t+'>'+f];rev=true}
+  if(!r)return RCACHE[k]=null;const p=decPath(r[1]);return RCACHE[k]={km:r[0],pts:rev?p.reverse():p}};
+const roadKm=(f,t)=>{const r=routeOf(f,t);return r?r.km:km(f,t)*1.25};
 const stAt=(lo,la)=>{for(const s of ST_RINGS)if(s.r.some(r=>inRing(lo,la,r)))return s.p;return null};
 const placeState=c=>AP[c]&&AP[c][4]==='United States'?(stAt(AP[c][3],AP[c][2])||stateOf(c)):null;
 /* states a drive passes through: sample the straight line between the two ends */
 const DRV_CACHE={};
 const driveStates=(f,t)=>{const k=f+'>'+t;if(DRV_CACHE[k])return DRV_CACHE[k];const a=AP[f],b=AP[t],o=new Set();if(!a||!b)return DRV_CACHE[k]=o;
-  [placeState(f),placeState(t)].forEach(s=>s&&o.add(s));const n=Math.max(2,Math.ceil(km(f,t)/15));
-  for(let i=1;i<n;i++){const u=i/n,s=stAt(a[3]+(b[3]-a[3])*u,a[2]+(b[2]-a[2])*u);if(s)o.add(s)}return DRV_CACHE[k]=o};
+  [placeState(f),placeState(t)].forEach(s=>s&&o.add(s));const rt=routeOf(f,t),P=rt?rt.pts:[[a[3],a[2]],[b[3],b[2]]];
+  for(let j=1;j<P.length;j++){const p=P[j-1],q=P[j],n=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/0.12));for(let i=0;i<=n;i++){const u=i/n,s=stAt(p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u);if(s)o.add(s)}}
+  return DRV_CACHE[k]=o};
+/* nights: a leg arriving somewhere and the next leg leaving on a later date = a night there */
+const nightPlaces=T=>{const o=[];T.forEach(t=>t.legs.forEach((x,k)=>{const n=t.legs[k+1];if(n&&n.d>x.d)o.push({c:x.t,road:!!x.ground})}));return o};
+const stayStates=T=>{const flown=new Set(),road=new Set();nightPlaces(T).forEach(p=>{const s=placeState(p.c);if(s)(p.road?road:flown).add(s)});return {flown,road}};
 const drivesOf=L=>buildTrips(L).flatMap(t=>t.legs.filter(x=>x.ground));
 const roadMode=x=>x.mode==='Train'?'🚆':x.mode==='Bus'?'🚌':x.mode==='Ferry'?'⛴':'🚗';
 
 const renderRoad=L=>{const el=$('roadMap');if(!el)return;const T=buildTrips(L),D=T.flatMap(t=>t.legs.filter(x=>x.ground)),RT=T.filter(t=>!t.flights&&t.ground);
-  const mi=D.reduce((s,x)=>s+(x.gkm||0),0),sts=new Set(D.flatMap(x=>[...driveStates(x.f,x.t)])),lg=D.slice().sort((a,b)=>(b.gkm||0)-(a.gkm||0))[0];
+  const mi=D.reduce((s,x)=>s+(x.gkm||0),0),sts=new Set(D.flatMap(x=>[...driveStates(x.f,x.t)])),lg=D.slice().sort((a,b)=>(b.gkm||0)-(a.gkm||0))[0],est=D.some(x=>!routeOf(x.f,x.t)),SS=stayStates(T),ovn=[...SS.road].filter(s=>sts.has(s)).length;
   const tiles=[['Road trips',String(RT.length),`${fmt(RT.reduce((s,t)=>s+t.nights,0))} nights`],['Drives',String(D.length),`${D.filter(x=>x.implied).length} assumed`],
-    ['Driven',`≈ ${fmt(toU(mi))}`,U()+' · straight line + 25%'],['States',String(sts.size),'driven through'],
-    ['Longest drive',lg?`≈ ${fmt(toU(lg.gkm))}`:'—',lg?`${esc(AP[lg.f][0])} → ${esc(AP[lg.t][0])}`:'']];
+    ['Driven',`${est?'≈ ':''}${fmt(toU(mi))}`,U()+(est?' · some estimated':' by road')],['States',String(sts.size),`driven through · ${ovn} with a night`],
+    ['Longest drive',lg?`${routeOf(lg.f,lg.t)?'':'≈ '}${fmt(toU(lg.gkm))}`:'—',lg?`${esc(AP[lg.f][0])} → ${esc(AP[lg.t][0])}`:'']];
   $('roadStats').innerHTML=tiles.map(([a,b,c])=>`<div class="rs"><span>${a}</span><b>${b}</b><small>${c}</small></div>`).join('');
   if(!D.length){el.innerHTML='<p class="sub2" style="padding:18px">No drives yet. Add them to the Ground tab of your sheet.</p>';$('roadList').innerHTML='';return}
   const P=c=>{const a=AP[c];return a&&a[4]==='United States'&&a[2]>24&&a[2]<50?ALB(a[3],a[2]):null};
   const pts={};D.forEach(x=>[x.f,x.t].forEach(c=>{const p=P(c);if(p)pts[c]=p}));
-  const lines=D.map(x=>{const a=P(x.f),b=P(x.t);if(!a||!b)return '';const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),bend=Math.min(40,len*.12);
+  const lines=D.map(x=>{const a=P(x.f),b=P(x.t);if(!a||!b)return '';const rt=routeOf(x.f,x.t);
+    if(rt)return `<path d="M${rt.pts.map(q=>ALB(q[0],q[1]).map(v=>v.toFixed(1)).join(',')).join(' L')}" class="dr real" data-tip="${roadMode(x)} ${esc(AP[x.f][0])} → ${esc(AP[x.t][0])} · ${dlabel(x.d)} · ${dist(x.gkm||0)} by road${x.implied?' · assumed':''}"/>`;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),bend=Math.min(40,len*.12);
     const nx=-(b[1]-a[1])/(len||1)*bend,ny=(b[0]-a[0])/(len||1)*bend;
     return `<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${(mx+nx).toFixed(1)},${(my+ny).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}" class="dr${x.implied?' imp':''}" data-tip="${roadMode(x)} ${esc(AP[x.f][0])} → ${esc(AP[x.t][0])} · ${dlabel(x.d)} · ≈ ${dist(x.gkm||0)}${x.implied?' · assumed':''}"/>`}).join('');
   const cnt={};D.forEach(x=>[x.f,x.t].forEach(c=>cnt[c]=(cnt[c]||0)+1));
@@ -1364,7 +1380,7 @@ const renderRoad=L=>{const el=$('roadMap');if(!el)return;const T=buildTrips(L),D
   const xs=Object.values(pts).map(p=>p[0]),ys=Object.values(pts).map(p=>p[1]);let x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-70,y1=Math.max(...ys)+70;
   if(x1-x0<420){const m=(x0+x1)/2;x0=m-210;x1=m+210}const ar=1.7;if((x1-x0)/(y1-y0)>ar){const m=(y0+y1)/2,hh=(x1-x0)/ar/2;y0=m-hh;y1=m+hh}else{const m=(x0+x1)/2,hw=(y1-y0)*ar/2;x0=m-hw;x1=m+hw}
   el.innerHTML=`<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1-x0).toFixed(0)} ${(y1-y0).toFixed(0)}" role="img" aria-label="Map of your drives">${GEO.states.filter(s=>s.p!=='AK'&&s.p!=='HI').map(s=>`<path d="${s.d}" class="st${sts.has(s.p)?' dv':''}" data-tip="${esc(s.n)}${sts.has(s.p)?' · driven through':''}"/>`).join('')}<g>${lines}</g><g>${dots}</g></svg>`;
-  $('roadList').innerHTML=RT.map(t=>`<li><b>${esc(t.title)}</b><span class="sub2">${dlabel(t.start)} · ${t.nights} night${t.nights===1?'':'s'} · ≈ ${dist(t.gkm)}</span></li>`).join('')||'<li class="sub2">No drive-only trips in this view.</li>'};
+  $('roadList').innerHTML=RT.map(t=>`<li><b>${esc(t.title)}</b><span class="sub2">${dlabel(t.start)} · ${t.nights} night${t.nights===1?'':'s'} · ${t.legs.some(x=>x.ground&&!routeOf(x.f,x.t))?'≈ ':''}${dist(t.gkm)}</span></li>`).join('')||'<li class="sub2">No drive-only trips in this view.</li>'};
 
 /* ================= 3D globe (canvas, no libraries) ================= */
 const GL=(()=>{const cv=$('globe');if(!cv)return {set(){}};const g=cv.getContext('2d');
@@ -1452,16 +1468,21 @@ const renderYvY=()=>{const ys=[...new Set(byAl().map(x=>x.y))].sort((a,b)=>b-a);
     return `<div class="yvr"><div class="yva${win==='a'?' win':''}"><span>${esc(r[2])}</span>${num?`<i><b style="width:${wa}%"></b></i>`:''}</div><div class="yvl">${r[0]}</div><div class="yvb${win==='b'?' win':''}"><span>${esc(b[2])}</span>${num?`<i><b style="width:${wb}%"></b></i>`:''}</div></div>`}).join('')};
 
 /* ================= states & countries ================= */
-const renderLanded=L=>{const el=$('usMap');if(!el)return;const sc={},ap={},CI=connInfo(L),stayS=new Set(),drS=new Set(drivesOf(L).flatMap(x=>[...driveStates(x.f,x.t)]));
-  L.forEach(x=>[x.f,x.t].forEach(c=>{const s=stateOf(c);if(s){sc[s]=(sc[s]||0)+1;(ap[s]=ap[s]||new Set()).add(c);if(!CI.transit.has(c))stayS.add(s)}}));
+const renderLanded=L=>{const el=$('usMap');if(!el)return;const sc={},ap={},CI=connInfo(L),T=buildTrips(L),SS=stayStates(T),
+    flownS=new Set(),drS=new Set(drivesOf(L).flatMap(x=>[...driveStates(x.f,x.t)]));
+  L.forEach(x=>[x.f,x.t].forEach(c=>{const s=stateOf(c);if(s){sc[s]=(sc[s]||0)+1;(ap[s]=ap[s]||new Set()).add(c);if(!CI.transit.has(c))flownS.add(s)}}));
+  const roadS=new Set([...SS.road].filter(s=>!flownS.has(s))),thruS=new Set([...drS].filter(s=>!flownS.has(s)&&!roadS.has(s))),
+    conS=new Set(Object.keys(sc).filter(s=>!flownS.has(s)&&!roadS.has(s)&&!thruS.has(s)));
   const mx=Math.max(1,...Object.values(sc));
-  el.innerHTML=`<svg viewBox="0 0 960 600" role="img" aria-label="US states with airports you've flown through">${GEO.states.map(s=>{const n=sc[s.p]||0,a=n?0.5+0.5*Math.sqrt(n/mx):0;
-    const tr=n&&!stayS.has(s.p),dv=drS.has(s.p)&&!stayS.has(s.p);return `<path d="${s.d}" class="st${dv?' d':n?(tr?' t':' v'):''}" style="${n&&!tr?`--a:${a.toFixed(2)}`:''}" data-tip="${esc(s.n)}${dv?' · driven'+(n?` · connections (${[...ap[s.p]].join(', ')})`:''):n?(tr?` · connections only (${[...ap[s.p]].join(', ')})`:` · ${n} takeoffs + landings · ${[...ap[s.p]].join(', ')}`):' · not yet'}"/>`}).join('')}</svg>`;
+  el.innerHTML=`<svg viewBox="0 0 960 600" role="img" aria-label="US states you've flown to, stayed in or driven through">${GEO.states.map(s=>{const p=s.p,n=sc[p]||0,a=n?0.5+0.5*Math.sqrt(n/mx):0;
+    const cls=flownS.has(p)?' v':roadS.has(p)?' r':thruS.has(p)?' d':conS.has(p)?' t':'';
+    const tip=flownS.has(p)?` · flown to · ${n} takeoffs + landings · ${[...ap[p]].join(', ')}`:roadS.has(p)?' · visited by road (stayed a night)':thruS.has(p)?' · driven through':conS.has(p)?` · connections only (${[...ap[p]].join(', ')})`:' · not yet';
+    return `<path d="${s.d}" class="st${cls}" style="${cls===' v'?`--a:${a.toFixed(2)}`:''}" data-tip="${esc(s.n)}${tip}"/>`}).join('')}</svg>
+    <div class="ulegend"><span><i class="lg v"></i>Flown to · ${flownS.size}</span><span><i class="lg r"></i>Stayed a night by road · ${roadS.size}</span><span><i class="lg d"></i>Driven through · ${thruS.size}</span><span><i class="lg t"></i>Connection only · ${conS.size}</span></div>`;
   const cc={},cp={};L.forEach(x=>[x.f,x.t].forEach(c=>{const k=AP[c][4];cc[k]=(cc[k]||0)+1;(cp[k]=cp[k]||new Set()).add(c)}));
-  const list=Object.entries(cc).sort((a,b)=>b[1]-a[1]),conts=new Set(list.map(([k])=>CONT[ISO2[k]]||'Europe'));
-  const been=new Set([...stayS,...drS]),conOnly=Object.keys(sc).filter(s=>!been.has(s)).length;el.insertAdjacentHTML('beforeend','<div class="ulegend"><span><i style="background:var(--cyan)"></i>Flown to</span><span><i style="background:color-mix(in srgb,var(--coral) 38%,var(--track))"></i>Driven</span><span><i style="background:color-mix(in srgb,var(--cyan) 22%,var(--track))"></i>Connection only</span></div>');
-  $('landedH').textContent=`Where you’ve been · ${been.size} of 50 states${conOnly?` (+${conOnly} connecting)`:''}, ${list.length} countr${list.length===1?'y':'ies'}`;
-  $('ctryList').innerHTML=`<div class="sub2" style="margin-bottom:8px">${conts.size} continent${conts.size===1?'':'s'}: ${[...conts].join(', ')}</div>`+list.map(([k,n])=>`<div class="crow"><span class="fl">${flag(ISO2[k])}</span><span class="cn">${esc(k)}<small>${[...cp[k]].sort().map(c=>CI.transit.has(c)?c+' (connection)':c).join(' · ')}</small></span><b>${n}</b></div>`).join('')};
+  const list=Object.entries(cc).sort((a,b)=>b[1]-a[1]),conts=new Set(list.map(([k])=>CONT[ISO2[k]]||'Europe')),vis=flownS.size+roadS.size;
+  $('landedH').textContent=`Where you’ve been · ${vis} of 50 states visited${thruS.size?`, +${thruS.size} driven through`:''} · ${list.length} countr${list.length===1?'y':'ies'}`;
+  $('ctryList').innerHTML=`<div class="sub2" style="margin-bottom:8px">${conts.size} continent${conts.size===1?'':'s'}: ${[...conts].join(', ')} · a state counts as visited once you’ve flown in or stayed a night</div>`+list.map(([k,n])=>`<div class="crow"><span class="fl">${flag(ISO2[k])}</span><span class="cn">${esc(k)}<small>${[...cp[k]].sort().map(c=>CI.transit.has(c)?c+' (connection)':c).join(' · ')}</small></span><b>${n}</b></div>`).join('')};
 
 /* ================= aircraft collection ================= */
 const famOf=n=>{let m;if((m=n.match(/Boeing (7\d7)/)))return 'Boeing|'+m[1];if((m=n.match(/Airbus (A\d{3})/)))return 'Airbus|'+m[1];if(/Embraer/.test(n))return 'Embraer|E-Jet';
