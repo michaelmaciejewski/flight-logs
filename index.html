@@ -336,6 +336,7 @@ html.share .priv{display:none!important}
 @media(max-width:640px){#s-map .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#s-map .mapcard{min-height:300px}}
 
 /* trips filter */
+:root{--road:#22c55e}
 .tseg{display:inline-flex!important;gap:2px;padding:3px;border-radius:10px;background:var(--track);border:1px solid var(--stroke)}
 .tseg button{all:unset;cursor:pointer;font:600 12px Geist,sans-serif;padding:5px 10px;border-radius:7px;color:var(--mute)}
 .tseg button[aria-pressed="true"]{background:var(--glass2);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -347,20 +348,20 @@ html.share .priv{display:none!important}
 .road{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;align-items:start}
 .roadmap svg{width:100%;height:auto;display:block}
 .roadmap .st{fill:var(--track);stroke:light-dark(#fff,#0b1220);stroke-width:1}
-.roadmap .st.dv{fill:color-mix(in srgb,var(--coral) 30%,var(--track))}
-.roadmap .dr{fill:none;stroke:var(--coral);stroke-width:2.6;stroke-linecap:round}
+.roadmap .st.dv{fill:color-mix(in srgb,var(--road) 28%,var(--track))}
+.roadmap .dr{fill:none;stroke:light-dark(#16a34a,#4ade80);stroke-width:2.6;stroke-linecap:round}
 .roadmap .dr.imp{stroke-dasharray:5 5;opacity:.75}
 .roadmap .dr.real{stroke-width:2.2;stroke-linejoin:round}
 .roadmap .dr:hover{stroke-width:4.5}
-.roadmap .rp circle{fill:light-dark(#fff,#0b1220);stroke:var(--coral);stroke-width:2.2}
+.roadmap .rp circle{fill:light-dark(#fff,#0b1220);stroke:light-dark(#16a34a,#4ade80);stroke-width:2.2}
 .roadmap .rp text{font:600 11px Geist,sans-serif;fill:var(--ink);paint-order:stroke;stroke:light-dark(rgba(255,255,255,.85),rgba(8,14,22,.85));stroke-width:3px}
 .rlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .rlist li{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:var(--glass2);border:1px solid var(--stroke)}
 .rlist b{font-size:14px}
-.usmap .st.r{fill:color-mix(in srgb,var(--coral) 70%,var(--track))}
-.usmap .st.d{fill:color-mix(in srgb,var(--coral) 25%,var(--track));stroke-dasharray:3 3}
+.usmap .st.r{fill:color-mix(in srgb,var(--road) 78%,var(--track))}
+.usmap .st.d{fill:color-mix(in srgb,var(--road) 30%,var(--track))}
 .ulegend .lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
-.ulegend .lg.v{background:var(--cyan)}.ulegend .lg.r{background:color-mix(in srgb,var(--coral) 70%,var(--track))}.ulegend .lg.d{background:color-mix(in srgb,var(--coral) 25%,var(--track))}.ulegend .lg.t{background:color-mix(in srgb,var(--cyan) 22%,var(--track))}
+.ulegend .lg.v{background:var(--cyan)}.ulegend .lg.r{background:color-mix(in srgb,var(--road) 78%,var(--track))}.ulegend .lg.d{background:color-mix(in srgb,var(--road) 30%,var(--track))}.ulegend .lg.t{background:color-mix(in srgb,var(--cyan) 22%,var(--track))}
 .ulegend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute);margin-top:8px}
 .ulegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
 @media(max-width:980px){.road{grid-template-columns:minmax(0,1fr)}.rstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
