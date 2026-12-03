@@ -793,7 +793,7 @@ const rad=x=>x*Math.PI/180;
 const km=(a,b)=>{const A=AP[a],B=AP[b],dl=rad(B[2]-A[2]),dg=rad(B[3]-A[3]);const h=Math.sin(dl/2)**2+Math.cos(rad(A[2]))*Math.cos(rad(B[2]))*Math.sin(dg/2)**2;return 6371*2*Math.asin(Math.sqrt(h))};
 const todayISO=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 const load=D=>{AP=D.ap;if(window.__PL)Object.keys(window.__PL).forEach(k=>{if(!AP[k])AP[k]=window.__PL[k]});AL=D.al;Object.keys(AL).forEach(k=>{if(AL[k]==='Easyjet')AL[k]='easyJet'});
-  ALL=D.f.map(r=>({d:r[0],y:+r[0].slice(0,4),m:+r[0].slice(5,7),fn:r[1],f:r[2],t:r[3],dep:/^\d:\d\d$/.test(r[4]||'')?'0'+r[4]:r[4],arr:/^\d:\d\d$/.test(r[5]||'')?'0'+r[5]:r[5],dur:r[6],al:r[7],ac:r[8],reg:r[9],seat:r[10],st:r[11],cl:r[12],rs:r[13],note:r[14],flag:r[15]||'',row:r[16],aDep:nTS(r[17]),aArr:nTS(r[18]),acRaw:r[19]||''}));
+  ALL=D.f.map(r=>({d:r[0],y:+r[0].slice(0,4),m:+r[0].slice(5,7),fn:r[1],f:r[2],t:r[3],dep:/^\d:\d\d$/.test(r[4]||'')?'0'+r[4]:r[4],arr:/^\d:\d\d$/.test(r[5]||'')?'0'+r[5]:r[5],dur:r[6],al:r[7],ac:/^\s*unknown/i.test(r[8]||'')?'':r[8],acUnk:/^\s*unknown/i.test(r[8]||''),reg:r[9],seat:r[10],st:r[11],cl:r[12],rs:r[13],note:r[14],flag:r[15]||'',row:r[16],aDep:nTS(r[17]),aArr:nTS(r[18]),acRaw:r[19]||''}));
   ALL.forEach((x,i)=>{x.km=km(x.f,x.t);x.i=i});
   const today=todayISO();
   NEXT=ALL.filter(x=>x.d>today).sort((a,b)=>a.d<b.d?-1:1)[0];
@@ -1528,7 +1528,7 @@ document.documentElement.classList.toggle('share',!!S.share);$('shareB').setAttr
 
 /* ================= data quality ================= */
 const issues=L=>{const out=[];L.forEach(x=>{const p=[];if(!x.fn)p.push(['Flight number missing',2]);if(!x.al)p.push(['Airline missing',2]);if(!x.dep||!x.arr)p.push([!x.dep&&!x.arr?'Times missing':!x.dep?'Departure time missing':'Arrival time missing',1]);
-  if(x.dur){const sp=x.km/(x.dur/60);if(sp>1000||sp<120)p.push(['Flight time looks wrong',2])}if(x.flag&&/cancel/i.test(x.flag))p.push(['Listed as canceled',1]);if(!x.ac)p.push(['Aircraft missing',0]);
+  if(x.dur){const sp=x.km/(x.dur/60);if(sp>1000||sp<120)p.push(['Flight time looks wrong',2])}if(x.flag&&/cancel/i.test(x.flag))p.push(['Listed as canceled',1]);if(!x.ac&&!x.acUnk)p.push(['Aircraft missing',0]);
   if(p.length)out.push({x,p,sev:Math.max(...p.map(q=>q[1]))})});return out.sort((a,b)=>b.sev-a.sev||(a.x.d<b.x.d?1:-1))};
 const renderQuality=()=>{const Q=issues(FLOWN),hi=Q.filter(q=>q.sev>=2).length,mid=Q.filter(q=>q.sev===1).length,lo=Q.filter(q=>q.sev===0).length;
   $('dqS').textContent=`${hi} to fix · ${mid} worth a look · ${lo} minor`;
