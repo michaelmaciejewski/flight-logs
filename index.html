@@ -1384,7 +1384,7 @@ const wrData=y=>{const all=FLOWN.slice(),Y=all.filter(x=>x.y===y);if(!Y.length)r
   const hrs=Array(24).fill(0);Y.forEach(x=>{if(x.dep)hrs[+x.dep.slice(0,2)]++});const hk=Y.filter(x=>x.dep).length;
   const early=hrs.slice(4,10).reduce((a,b)=>a+b,0),day=hrs.slice(10,17).reduce((a,b)=>a+b,0),eve=hrs.slice(17,24).reduce((a,b)=>a+b,0)+hrs.slice(0,4).reduce((a,b)=>a+b,0);
   const persona=!hk?null:early>=day&&early>=eve?['Early Bird','Most of your flights left before 10 am.']:eve>=day?['Night Owl','You like your flights after 5 pm.']:['Midday Cruiser','You fly when the sun is high.'];
-  const T=buildTrips(Y),drives=T.flatMap(t=>t.legs.filter(x=>x.ground)),dkm=drives.reduce((s,x)=>s+(x.gkm||0),0),nights=T.reduce((s,t)=>s+t.nights,0);
+  const _sy=S.year;S.year=String(y);let T;try{T=buildTrips(Y)}finally{S.year=_sy};const _T0=0,drives=T.flatMap(t=>t.legs.filter(x=>x.ground&&String(x.d).slice(0,4)===String(y))),dkm=drives.reduce((s,x)=>s+(x.gkm||0),0),nights=T.reduce((s,t)=>s+t.nights,0);
   const ctr=[...new Set(ports.map(c=>AP[c][4]).concat(drives.flatMap(x=>[x.f,x.t]).map(c=>AP[c]&&AP[c][4]).filter(Boolean)))];
   const prev=all.filter(x=>x.y===y-1).length;
   return {y,Y,ports,nw,km,mins,rt,lng,months,al,ac,D,worst,hrs,persona,T,drives,dkm,nights,ctr,prev}};
