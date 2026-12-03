@@ -423,6 +423,128 @@ html.share .priv{display:none!important}
   .rlist details summary{gap:4px}
 }
 
+
+/* ===== Wrapped-style year in review ===== */
+dialog#yir.story{--a:#ff5f6d;--b:#ffc371;--c:#2b0a3d;background:var(--c);transition:background .6s}
+#yir .wr,#yir .wr *{text-transform:none}
+dialog.story::before,dialog.story::after{content:"";position:absolute;width:140%;aspect-ratio:1;border-radius:50%;filter:blur(30px);opacity:1;z-index:0;pointer-events:none;transition:background .8s}
+dialog.story::before{left:-55%;top:-45%;background:radial-gradient(circle,var(--a) 0,transparent 60%);animation:blobA 9s ease-in-out infinite alternate}
+dialog.story::after{right:-60%;bottom:-50%;background:radial-gradient(circle,var(--b) 0,transparent 60%);animation:blobB 11s ease-in-out infinite alternate}
+@keyframes blobA{to{transform:translate(18%,22%) scale(1.15)}}@keyframes blobB{to{transform:translate(-20%,-14%) scale(1.2)}}
+dialog.story .bars2,dialog.story .yt{position:relative;z-index:4}
+.bars2 i b{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
+.bars2 i.now::after{display:none}.bars2 i.now b{animation:fillbar 6.5s linear forwards}.bars2 i.done b{transform:scaleX(1)}
+dialog.story.paused .bars2 i.now b,dialog.story.paused *{animation-play-state:paused!important}
+dialog.story .yb{inset:64px 0 0;z-index:2;pointer-events:none;display:block}
+dialog.story .nav{z-index:3}
+.wr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px 26px 34px;gap:14px;overflow:hidden}
+.wr .wt{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;z-index:2}
+.wr .wt.top{position:absolute;top:18px;left:22px;right:22px}.wr .wt.bot{position:absolute;bottom:34px;left:22px;right:22px}
+.wr .k{font:600 17px/1.35 Geist,sans-serif;color:rgba(255,255,255,.9);letter-spacing:-.01em}
+.wr .k b{font-weight:800}
+.wr .cu{font:800 clamp(64px,22vw,112px)/.95 Geist,sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums;text-shadow:0 6px 30px rgba(0,0,0,.25);animation:popin .7s cubic-bezier(.2,1.4,.3,1) both .15s}
+.wr .mid{font:800 clamp(32px,10vw,48px)/1.02 Geist,sans-serif;letter-spacing:-.035em;overflow-wrap:anywhere}
+.wr .yr{font:900 clamp(96px,34vw,170px)/.9 Geist,sans-serif;letter-spacing:-.07em;background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));-webkit-background-clip:text;background-clip:text;color:transparent}
+.wr .pill{font:700 14px Geist,sans-serif;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.25)}
+.up{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}.up.d2{animation-delay:.35s}.up.d3{animation-delay:.7s}
+.pop{animation:popin .8s cubic-bezier(.2,1.5,.3,1) both .1s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes popin{from{opacity:0;transform:scale(.4) rotate(-6deg)}}
+/* intro */
+.wr.intro .sky i{position:absolute;left:var(--x);top:var(--y);width:3px;height:3px;border-radius:50%;background:#fff;opacity:.0;animation:twinkle 2.4s ease-in-out infinite var(--d)}
+@keyframes twinkle{50%{opacity:.9}}
+.wr .flyby{position:absolute;inset:auto 0 18% 0;width:100%;height:auto}
+.draw{stroke-dashoffset:1;animation:drawln 2.2s ease-out forwards}
+.wr .plane{position:absolute;width:34px;height:34px;left:0;top:0;offset-rotate:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.wr.intro .plane{top:auto;bottom:18%;width:30px;height:30px;transform-box:fill-box;offset-distance:0;animation:fly 3.2s cubic-bezier(.4,0,.2,1) forwards .2s;position:absolute}
+.wr.intro .plane{offset-anchor:center}
+@keyframes fly{to{offset-distance:100%}}
+/* plane rain */
+.wr .rain{position:absolute;inset:0;pointer-events:none}
+.wr .rain svg{position:absolute;left:var(--x);top:-30px;width:22px;height:22px;fill:rgba(255,255,255,.55);animation:fall 2.6s cubic-bezier(.3,.6,.4,1) both;animation-delay:calc(var(--i) * 60ms);transform:rotate(180deg)}
+@keyframes fall{to{transform:translateY(var(--e)) rotate(180deg);opacity:.35}}
+/* earth */
+.wr .earth{position:relative;width:min(62vw,230px);aspect-ratio:1;margin-top:40px}
+.wr .earth svg{width:100%;height:100%}
+.wr .earth .spin{transform-origin:100px 100px;animation:spinE 12s linear infinite}
+@keyframes spinE{to{transform:rotate(360deg)}}
+.ringfill{stroke-dasharray:1;stroke-dashoffset:1;animation:ring 1.8s cubic-bezier(.3,.8,.2,1) forwards .4s}
+@keyframes ring{to{stroke-dashoffset:calc(1 - var(--v))}}
+.wr .earth .laps{position:absolute;inset:0;display:grid;place-content:center;font:800 34px/1 Geist,sans-serif;letter-spacing:-.03em}
+.wr .earth .laps small{display:block;font:600 12px Geist,sans-serif;opacity:.85;margin-top:4px}
+/* map */
+.wr.map{justify-content:flex-end;padding:0}
+.wr .wmap{width:100%;height:72%;margin-top:auto}
+.wr .wmap .land{fill:rgba(255,255,255,.12);stroke:rgba(255,255,255,.18);stroke-width:.5}
+.wr .wmap .arc{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.9;animation:drawln 1s ease-out forwards;animation-delay:calc(.4s + var(--i) * 90ms)}
+.wr .wmap .dot{opacity:0;animation:fadein .4s forwards;animation-delay:calc(.3s + var(--i) * 60ms)}
+.wr .wmap .dot circle{fill:#fff}.wr .wmap .dot text{font:700 9px "Geist Mono",monospace;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2px}
+@keyframes drawln{to{stroke-dashoffset:0}}@keyframes fadein{to{opacity:1}}
+/* route ping-pong */
+.wr .pp{position:relative;width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px}
+.wr .pp .ap{display:grid;gap:2px}.wr .pp .ap b{font:800 clamp(40px,13vw,60px)/1 Geist,sans-serif;letter-spacing:-.04em}.wr .pp .ap span{font-size:13px;opacity:.85}
+.wr .pp .pparc{width:100%;height:auto;grid-column:2}
+
+/* stamps */
+.wr .slam{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:70px;max-width:340px}
+.wr .slam .st{width:96px;transform:rotate(var(--r));animation:slam .5s cubic-bezier(.3,1.6,.4,1) both;animation-delay:calc(.5s + var(--i) * .28s);filter:drop-shadow(0 8px 18px rgba(0,0,0,.3))}
+.wr .slam .st .stamp{background:#f6f0e1;border-radius:14px;padding:4px}
+@keyframes slam{from{opacity:0;transform:scale(2.4) rotate(calc(var(--r) - 20deg))}70%{opacity:1}}
+/* longest */
+.wr .track{position:relative;width:88%;height:10px;border-radius:6px;background:rgba(255,255,255,.18)}
+.wr .track .grow{position:absolute;inset:0;border-radius:6px;background:#fff;transform-origin:left;animation:growx 2.2s cubic-bezier(.4,0,.2,1) both .4s}
+.wr .track .ride{position:absolute;left:0;top:-30px;width:28px;height:28px;animation:ride 2.2s cubic-bezier(.4,0,.2,1) both .4s}
+@keyframes growx{from{transform:scaleX(0)}}@keyframes ride{from{left:0}to{left:calc(100% - 28px)}}
+/* months */
+.wr .mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;width:100%;height:min(40vh,300px);margin-top:110px}
+.wr .mbars div{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:100%}
+.wr .mbars i{display:block;flex:0 0 auto;height:calc(var(--h) * (100% - 20px));min-height:3px;border-radius:6px 6px 2px 2px;background:rgba(255,255,255,.45);transform-origin:bottom;animation:growy .9s cubic-bezier(.3,1.3,.4,1) both;animation-delay:calc(.3s + var(--i) * 70ms)}
+.wr .mbars .hi i{background:#fff;box-shadow:0 0 24px rgba(255,255,255,.6)}
+.wr .mbars span{font:700 11px Geist,sans-serif;opacity:.8}.wr .mbars .hi span{opacity:1}
+@keyframes growy{from{transform:scaleY(0)}}
+/* donut, gauge */
+.wr .donut,.wr .gauge{position:relative;width:min(58vw,210px)}
+.wr .donut{aspect-ratio:1}.wr .gauge{aspect-ratio:200/120;width:min(70vw,260px)}
+.wr .donut svg,.wr .gauge svg{width:100%;height:100%}
+.wr .donut>span,.wr .gauge>span{position:absolute;inset:0;display:grid;place-content:center}
+.wr .gauge>span{inset:auto 0 0 0}
+.wr .donut .cu,.wr .gauge .cu{font-size:clamp(48px,15vw,68px)}
+.wr .donut small,.wr .gauge small{font:600 13px Geist,sans-serif;opacity:.9}
+.wr .acfly{margin:8px auto 0;width:130px;animation:acin 1.4s cubic-bezier(.2,.8,.2,1) both 1s}
+.wr .acfly svg{width:100%;height:auto;fill:#fff;color:#fff}
+@keyframes acin{from{opacity:0;transform:translateX(-140px) rotate(-8deg)}}
+/* dial */
+.wr .dial{width:min(70vw,260px);aspect-ratio:1;margin-top:60px}
+.wr .dial line{stroke:rgba(255,255,255,.25);stroke-width:7;stroke-linecap:round;transform-origin:0 0;animation:growr .7s cubic-bezier(.3,1.4,.4,1) both;animation-delay:calc(.3s + var(--i) * 45ms)}
+.wr .dial line.on{stroke:#fff}.wr .dial text{font:700 11px Geist,sans-serif;fill:rgba(255,255,255,.85);text-anchor:middle}
+.wr .dial .hub{fill:rgba(255,255,255,.15)}
+@keyframes growr{from{transform:scale(.3);opacity:0}}
+/* road */
+.wr .hwy{position:relative;width:100%;height:60px;margin-top:40px}
+.wr .hwy i{position:absolute;left:0;right:0;top:28px;height:4px;background:repeating-linear-gradient(90deg,#fff 0 22px,transparent 22px 40px);opacity:.7;animation:dash 1s linear infinite}
+.wr .hwy .car{position:absolute;top:0;font-size:38px;animation:drive 3.5s cubic-bezier(.4,0,.2,1) both .3s}
+@keyframes dash{to{background-position:40px 0}}@keyframes drive{from{left:-50px}to{left:calc(100% - 50px)}}
+/* places */
+.wr .flags{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:44px;margin-top:60px}
+.wr .flags span{animation:popin .6s cubic-bezier(.2,1.6,.3,1) both;animation-delay:calc(.6s + var(--i) * .15s)}
+.wr .cities{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:340px}
+.wr .cities span{font:600 12.5px Geist,sans-serif;padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.22);animation:rise .5s both;animation-delay:calc(1s + var(--i) * .1s)}
+/* summary card */
+.wr.summary{justify-content:center;gap:16px}
+.wr .card{width:100%;max-width:340px;padding:20px;border-radius:22px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.25);text-align:left;animation:popin .7s cubic-bezier(.2,1.3,.3,1) both;backdrop-filter:blur(6px)}
+.wr .card .ch{display:flex;align-items:center;gap:8px;font:700 15px Geist,sans-serif;margin-bottom:14px}
+.wr .card .cg{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-bottom:14px}
+.wr .card .cg small,.wr .card ol small{display:block;font:600 11.5px Geist,sans-serif;opacity:.8;text-transform:uppercase;letter-spacing:.08em}
+.wr .card .cg b{font:800 34px/1.05 Geist,sans-serif;letter-spacing:-.03em}
+.wr .card ol{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.25);display:grid;gap:8px}
+.wr .card ol li{display:flex;justify-content:space-between;gap:10px;font:700 15px Geist,sans-serif}.wr .card ol li small{align-self:center}
+.wr .cta{display:flex;gap:10px;pointer-events:auto;position:relative;z-index:5}
+.wbtn{all:unset;cursor:pointer;font:700 15px Geist,sans-serif;padding:12px 20px;border-radius:999px;background:#fff;color:#111}
+.wbtn.ghost{background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.wbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+dialog.story .yb .wr.summary{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.wr *,.wr{animation:none!important}.ringfill{stroke-dashoffset:calc(1 - var(--v))}.draw,.wr .wmap .arc{stroke-dashoffset:0}.wr .wmap .dot{opacity:1}.wr.intro .plane{offset-distance:60%}dialog.story::before,dialog.story::after{animation:none}}
+
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -1247,30 +1369,135 @@ const renderInsights=L=>{
 };
 
 /* ================= story: year in review ================= */
-const yir=$('yir');let yirT=null,yirI=0,yirS=[];
-const slidesFor=y=>{const all=FLOWN.slice(),Y=all.filter(x=>x.y===y);if(!Y.length)return [];const before=new Set(all.filter(x=>x.y<y).flatMap(x=>[x.f,x.t]));
-  const k=Y.reduce((s,x)=>s+x.km,0),mins=Y.reduce((s,x)=>s+x.dur,0),rt=count(Y,pairKey)[0],nw=[...new Set(Y.flatMap(x=>[x.f,x.t]))].filter(c=>!before.has(c)),lng=Y.slice().sort((a,b)=>b.km-a.km)[0];
-  const mo=count(Y,x=>x.m)[0],al=count(Y,x=>x.al)[0],ac=count(Y.filter(x=>x.ac),x=>x.ac)[0],D=Y.map(delayOf).filter(m=>m!=null),prev=all.filter(x=>x.y===y-1).length;
-  const S2=[[`Your ${y} in the air`,`${Y.length}`,`flights${prev?` · ${Y.length>=prev?'+':'−'}${Math.abs(Y.length-prev)} vs ${y-1}`:''}`],
-    ['Distance',dist(k),`${(k/40075).toFixed(2)}× around the Earth · ${hm(mins)} airborne`],
-    ['Most-flown route',rt[0].replace('–',' ⇄ '),`${rt[1]} time${rt[1]>1?'s':''}`],
-    nw.length?['New airports',nw.join(' · '),nw.map(c=>AP[c][0]).join(', ')]:['Familiar skies','No new airports',`${[...new Set(Y.flatMap(x=>[x.f,x.t]))].length} airports, all visited before`],
-    ['Longest flight',`${lng.f} → ${lng.t}`,`${dist(lng.km)} · ${esc(lng.fn)} · ${dlabel(lng.d)}`],
-    ['Busiest month',MON[mo[0]-1],`${mo[1]} flight${mo[1]>1?'s':''}`],
-    ['Favourite airline',AL[al[0]]||al[0],`${al[1]} of ${Y.length} flights${ac?` · mostly on the ${ac[0].replace(/^(Airbus|Boeing) /,'')}`:''}`]];
-  if(D.length)S2.push(['On time',`${Math.round(D.filter(m=>m<=15).length/D.length*100)}%`,`median arrival ${dmin(D.sort((a,b)=>a-b)[D.length>>1])}`]);
-  return S2};
-const showSlide=i=>{yirI=Math.max(0,Math.min(yirS.length-1,i));const s=yirS[yirI];
-  $('yirBody').innerHTML=s?`<div class="sl" key="${yirI}"><span>${esc(s[0])}</span><b>${esc(s[1])}</b><small>${esc(s[2])}</small></div>`:'<div class="sl"><b>No flights</b></div>';
-  $('yirBars').innerHTML=yirS.map((_,k)=>`<i class="${k<yirI?'done':k===yirI?'now':''}"></i>`).join('');
-  clearTimeout(yirT);if(!reduce&&yirI<yirS.length-1)yirT=setTimeout(()=>showSlide(yirI+1),5200)};
-const openYir=y=>{y=y||(S.year!=='all'?S.year:YEARS[YEARS.length-1]);$('yirY').innerHTML=YEARS.slice().reverse().map(v=>`<option value="${v}"${v===y?' selected':''}>${v}</option>`).join('');yirS=slidesFor(y);
+const yir=$('yir');/* ================= Year in review: "Wrapped" style story ================= */
+let yirS=[],yirI=0,yirT=null,yirY=null,yirPaused=false,yirStart=0,yirLeft=0;const YIR_MS=6500;
+const WR_THEMES=[['#ff5f6d','#ffc371','#2b0a3d'],['#00c6ff','#0072ff','#06123a'],['#7f00ff','#e100ff','#160033'],['#11998e','#38ef7d','#032b22'],['#f7971e','#ffd200','#3a1a00'],
+  ['#fc466b','#3f5efb','#140a2e'],['#00b4db','#0083b0','#03202b'],['#ee0979','#ff6a00','#2e0412'],['#43cea2','#185a9d','#061a2c'],['#c94b4b','#4b134f','#16051a'],['#f953c6','#b91d73','#2a0420'],['#1fa2ff','#a6ffcb','#04222b']];
+const PLANE_D='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
+let LANDD=null;
+const landPath=(P)=>{if(!LANDD)LANDD=GEO.land.map(r=>gDec(r));return LANDD.map(r=>'M'+r.map(p=>P(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z').join('')};
+const wrData=y=>{const all=FLOWN.slice(),Y=all.filter(x=>x.y===y);if(!Y.length)return null;
+  const before=new Set(all.filter(x=>x.y<y).flatMap(x=>[x.f,x.t])),ports=[...new Set(Y.flatMap(x=>[x.f,x.t]))],nw=ports.filter(c=>!before.has(c));
+  const km=Y.reduce((s,x)=>s+x.km,0),mins=Y.reduce((s,x)=>s+(+x.dur||0),0),rt=count(Y,pairKey)[0],lng=Y.slice().sort((a,b)=>b.km-a.km)[0];
+  const months=MON.map((_,i)=>Y.filter(x=>x.m===i+1).length),al=count(Y.filter(x=>x.al),x=>x.al)[0],ac=count(Y.filter(x=>x.ac),x=>x.ac)[0];
+  const D=Y.map(delayOf).filter(m=>m!=null),worst=Y.filter(x=>delayOf(x)!=null).sort((a,b)=>delayOf(b)-delayOf(a))[0];
+  const hrs=Array(24).fill(0);Y.forEach(x=>{if(x.dep)hrs[+x.dep.slice(0,2)]++});const hk=Y.filter(x=>x.dep).length;
+  const early=hrs.slice(4,10).reduce((a,b)=>a+b,0),day=hrs.slice(10,17).reduce((a,b)=>a+b,0),eve=hrs.slice(17,24).reduce((a,b)=>a+b,0)+hrs.slice(0,4).reduce((a,b)=>a+b,0);
+  const persona=!hk?null:early>=day&&early>=eve?['Early Bird','Most of your flights left before 10 am.']:eve>=day?['Night Owl','You like your flights after 5 pm.']:['Midday Cruiser','You fly when the sun is high.'];
+  const T=buildTrips(Y),drives=T.flatMap(t=>t.legs.filter(x=>x.ground)),dkm=drives.reduce((s,x)=>s+(x.gkm||0),0),nights=T.reduce((s,t)=>s+t.nights,0);
+  const ctr=[...new Set(ports.map(c=>AP[c][4]).concat(drives.flatMap(x=>[x.f,x.t]).map(c=>AP[c]&&AP[c][4]).filter(Boolean)))];
+  const prev=all.filter(x=>x.y===y-1).length;
+  return {y,Y,ports,nw,km,mins,rt,lng,months,al,ac,D,worst,hrs,persona,T,drives,dkm,nights,ctr,prev}};
+
+const wrSlides=y=>{const d=wrData(y);if(!d)return [];const S2=[],cu=(v,f='n')=>`<b class="cu" data-to="${v}" data-f="${f}">0</b>`;
+  /* 1 intro */
+  S2.push({cls:'intro',html:`<div class="sky">${Array.from({length:22},(_,i)=>`<i style="--x:${(i*47)%100}%;--y:${(i*29)%60}%;--d:${(i%7)*.35}s"></i>`).join('')}</div>
+    <svg class="flyby" viewBox="0 0 400 300" aria-hidden="true"><path id="wrArc" d="M-40,250 C80,40 300,40 440,180" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2" stroke-dasharray="6 8" class="draw" pathLength="1"/><g><path d="${PLANE_D}" fill="#fff" transform="translate(-14,-14) scale(1.15) rotate(90 12 12)"/><animateMotion dur="3.2s" begin="0.2s" fill="freeze" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".4 0 .2 1" path="M-40,250 C80,40 300,40 440,180"/></g></svg>
+
+    <div class="wt"><span class="k up">Your</span><b class="yr pop">${y}</b><span class="k up d2">Flight Log, wrapped</span></div>`});
+  /* 2 flights */
+  S2.push({cls:'count',html:`<div class="rain">${d.Y.map((_,i)=>`<svg viewBox="0 0 24 24" style="--i:${i};--x:${(i*37)%92+2}%;--e:${62+((i*53)%30)}vh"><path d="${PLANE_D}"/></svg>`).join('')}</div>
+    <div class="wt"><span class="k up">This year you took</span>${cu(d.Y.length)}<span class="k up d2">flight${d.Y.length>1?'s':''}</span>
+    ${d.prev?`<span class="pill up d3">${d.Y.length>=d.prev?'▲':'▼'} ${Math.abs(d.Y.length-d.prev)} vs ${y-1}</span>`:''}</div>`});
+  /* 3 distance */
+  const laps=d.km/40075,ring=Math.min(1,laps%1||1);
+  S2.push({cls:'dist',html:`<div class="wt top"><span class="k up">You covered</span>${cu(Math.round(toU(d.km)))}<span class="k up d2">${U()==='mi'?'miles':'kilometres'} in the air</span></div>
+    <div class="earth"><svg viewBox="0 0 200 200"><defs><radialGradient id="wrE" cx="35%" cy="30%"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#0e3a5a"/></radialGradient></defs>
+    <circle cx="100" cy="100" r="62" fill="url(#wrE)" class="spin"/><circle cx="100" cy="100" r="84" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="8"/>
+    <circle cx="100" cy="100" r="84" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" pathLength="1" class="ringfill" style="--v:${ring.toFixed(3)}" transform="rotate(-90 100 100)"/></svg>
+    <span class="laps">${laps.toFixed(2)}×<small>around the Earth</small></span></div>
+    <div class="wt bot up d3"><span class="k">${Math.round(d.mins/60)} hours airborne · about ${Math.max(1,Math.round(d.mins/120))} movies’ worth</span></div>`});
+  /* 4 map of the year */
+  {const pts=d.ports.map(c=>[AP[c][3],AP[c][2]]),lo=pts.map(p=>p[0]),la=pts.map(p=>p[1]);let x0=Math.min(...lo)-8,x1=Math.max(...lo)+8,y0=Math.min(...la)-6,y1=Math.max(...la)+6;
+    const W=400,H=300,ar=W/H;if((x1-x0)/(y1-y0)<ar){const m=(x0+x1)/2,hw=(y1-y0)*ar/2;x0=m-hw;x1=m+hw}else{const m=(y0+y1)/2,hh=(x1-x0)/ar/2;y0=m-hh;y1=m+hh}
+    const P=(a,b)=>[(a-x0)/(x1-x0)*W,(y1-b)/(y1-y0)*H],arcs=d.Y.slice().sort((a,b)=>a.d<b.d?-1:1).map((x,i)=>{const a=P(AP[x.f][3],AP[x.f][2]),b=P(AP[x.t][3],AP[x.t][2]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.hypot(b[0]-a[0],b[1]-a[1])*.25;
+      return `<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}" pathLength="1" class="arc" style="--i:${i}"/>`}).join('');
+    const dots=d.ports.map((c,i)=>{const p=P(AP[c][3],AP[c][2]);return `<g class="dot" style="--i:${i}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.4"/><text x="${(p[0]+6).toFixed(1)}" y="${(p[1]-5).toFixed(1)}">${c}</text></g>`}).join('');
+    S2.push({cls:'map',html:`<div class="wt top"><span class="k up">Your ${y} in routes</span><b class="mid up d2">${d.ports.length} airports</b></div>
+      <svg class="wmap" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><path d="${landPath(P)}" class="land"/>${arcs}${dots}</svg>`})}
+  /* 5 top route */
+  if(d.rt){const [a,b]=d.rt[0].split('–'),n=d.rt[1];
+    S2.push({cls:'route',html:`<div class="wt top"><span class="k up">Your most-flown route</span></div>
+      <div class="pp"><div class="ap up"><b>${a}</b><span>${esc(city(a))}</span></div><svg viewBox="0 -10 300 90" class="pparc"><path d="M20,60 Q150,-10 280,60" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-dasharray="4 6"/><g><path d="${PLANE_D}" fill="#fff" transform="translate(-12,-12) rotate(90 12 12)"/><animateMotion dur="2.4s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" path="M20,60 Q150,-10 280,60"/></g></svg><div class="ap up d2"><b>${b}</b><span>${esc(city(b))}</span></div></div>
+      <div class="wt bot">${cu(n)}<span class="k up d3">time${n>1?'s':''} this year</span></div>`})}
+  /* 6 new airports */
+  if(d.nw.length){const nw=d.nw.slice(0,9);S2.push({cls:'stamps',html:`<div class="wt top"><span class="k up">New in your passport</span>${cu(d.nw.length)}<span class="k up d2">first-time airport${d.nw.length>1?'s':''}</span></div>
+    <div class="slam">${nw.map((c,i)=>`<div class="st" style="--i:${i};--r:${((i*37)%22-11)}deg">${stampSvg(c,i,d.Y.find(x=>x.f===c||x.t===c).d,1)}</div>`).join('')}</div>`})}
+  else S2.push({cls:'stamps',html:`<div class="wt"><span class="k up">Familiar skies</span><b class="mid pop">No new airports</b><span class="k up d2">${d.ports.length} airports, every one a return visit</span></div>`});
+  /* 7 longest flight */
+  {const x=d.lng;S2.push({cls:'long',html:`<div class="wt top"><span class="k up">Your longest flight</span><b class="mid up d2">${x.f} → ${x.t}</b><span class="k up d3">${esc(city(x.f))} to ${esc(city(x.t))} · ${dlabel(x.d)}</span></div>
+    <div class="track"><i class="grow"></i><svg class="plane ride" viewBox="0 0 24 24"><path d="${PLANE_D}" fill="#fff" transform="rotate(90 12 12)"/></svg></div>
+    <div class="wt bot">${cu(Math.round(toU(x.km)))}<span class="k up d3">${U()==='mi'?'miles':'km'}${x.dur?' · '+hm(+x.dur)+' in the air':''}${x.fn?' · '+esc(x.fn):''}</span></div>`})}
+  /* 8 busiest month */
+  {const mx=Math.max(...d.months),bi=d.months.indexOf(mx);S2.push({cls:'months',html:`<div class="wt top"><span class="k up">Your busiest month</span><b class="mid up d2">${['January','February','March','April','May','June','July','August','September','October','November','December'][bi]}</b><span class="k up d3">${mx} flight${mx>1?'s':''}</span></div>
+    <div class="mbars">${d.months.map((v,i)=>`<div class="${i===bi?'hi':''}"><i style="--h:${mx?Math.max(.04,v/mx):0};--i:${i}"></i><span>${MON[i][0]}</span></div>`).join('')}</div>`})}
+  /* 9 airline + aircraft */
+  if(d.al){const share=d.al[1]/d.Y.length;S2.push({cls:'airline',html:`<div class="wt top"><span class="k up">Your go-to airline</span><b class="mid pop">${esc(AL[d.al[0]]||d.al[0])}</b></div>
+    <div class="donut"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="18"/><circle cx="100" cy="100" r="80" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" pathLength="1" class="ringfill" style="--v:${share.toFixed(3)}" transform="rotate(-90 100 100)"/></svg><span>${cu(Math.round(share*100))}<small>% of flights</small></span></div>
+    ${d.ac?`<div class="wt bot up d3"><span class="k">Most often on the <b>${esc(d.ac[0].replace(/^(Airbus|Boeing|Embraer|Bombardier) /,''))}</b> · ${d.ac[1]}×</span><div class="acfly">${planeSvg(d.ac[0],3.2)}</div></div>`:''}`})}
+  /* 10 flying personality */
+  if(d.persona){const mx=Math.max(1,...d.hrs);S2.push({cls:'clock',html:`<div class="wt top"><span class="k up">Your flying personality</span><b class="mid pop">${d.persona[0]}</b><span class="k up d2">${d.persona[1]}</span></div>
+    <div class="dial"><svg viewBox="-110 -110 220 220">${d.hrs.map((v,h)=>{const a=(h/24)*Math.PI*2-Math.PI/2,r0=34,r1=34+60*(v/mx);return `<line x1="${(Math.cos(a)*r0).toFixed(1)}" y1="${(Math.sin(a)*r0).toFixed(1)}" x2="${(Math.cos(a)*r1).toFixed(1)}" y2="${(Math.sin(a)*r1).toFixed(1)}" style="--i:${h}" class="${v?'on':''}"/>`}).join('')}
+      ${[0,6,12,18].map(h=>{const a=(h/24)*Math.PI*2-Math.PI/2;return `<text x="${(Math.cos(a)*104).toFixed(1)}" y="${(Math.sin(a)*104+4).toFixed(1)}">${h===0?'12a':h===12?'12p':h<12?h+'a':(h-12)+'p'}</text>`}).join('')}<circle r="26" class="hub"/></svg></div>`})}
+  /* 11 on time */
+  if(d.D.length>=2){const ot=Math.round(d.D.filter(m=>m<=15).length/d.D.length*100),w=d.worst;S2.push({cls:'ontime',html:`<div class="wt top"><span class="k up">Landed on time</span></div>
+    <div class="gauge"><svg viewBox="0 0 200 120"><path d="M20,110 A80,80 0 0 1 180,110" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="16" stroke-linecap="round"/><path d="M20,110 A80,80 0 0 1 180,110" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" pathLength="1" class="ringfill" style="--v:${(ot/100).toFixed(3)}"/></svg><span>${cu(ot)}<small>%</small></span></div>
+    ${w&&delayOf(w)>15?`<div class="wt bot up d3"><span class="k">Worst wait: <b>+${delayOf(w)} min</b> on ${esc(w.fn||'')} ${w.f}→${w.t} · ${dlabel(w.d)}</span></div>`:'<div class="wt bot up d3"><span class="k">Not a single long delay. Impressive.</span></div>'}`})}
+  /* 12 on the road */
+  if(d.drives.length){const st=new Set(d.drives.flatMap(x=>[...driveStates(x.f,x.t)]));S2.push({cls:'road',html:`<div class="wt top"><span class="k up">Plus, on the road</span>${cu(Math.round(toU(d.dkm)))}<span class="k up d2">${U()==='mi'?'miles':'km'} driven · ${d.drives.length} drive${d.drives.length>1?'s':''}</span></div>
+    <div class="hwy"><i></i><span class="car">🚗</span></div><div class="wt bot up d3"><span class="k">${st.size} state${st.size>1?'s':''} by car: ${[...st].sort().join(' · ')}</span></div>`})}
+  /* 13 places */
+  S2.push({cls:'places',html:`<div class="wt top"><span class="k up">Where ${y} took you</span><b class="mid up d2">${d.ctr.length} countr${d.ctr.length>1?'ies':'y'} · ${d.T.length} trip${d.T.length>1?'s':''}</b><span class="k up d3">${d.nights} nights away from home</span></div>
+    <div class="flags">${d.ctr.map((c,i)=>`<span style="--i:${i}">${flag(ISO2[c])}</span>`).join('')}</div>
+    <div class="cities">${[...new Set(d.T.map(t=>t.title))].slice(0,8).map((c,i)=>`<span style="--i:${i}">${esc(c)}</span>`).join('')}</div>`});
+  /* 14 summary card */
+  S2.push({cls:'summary',final:true,html:`<div class="card" id="wrCard"><div class="ch"><svg viewBox="0 0 24 24" width="22" height="22"><path d="${PLANE_D}" fill="currentColor"/></svg><span>Flight Log · ${y} Wrapped</span></div>
+    <div class="cg"><div><small>Flights</small><b>${d.Y.length}</b></div><div><small>${U()==='mi'?'Miles':'Km'}</small><b>${fmt(Math.round(toU(d.km)))}</b></div><div><small>Airports</small><b>${d.ports.length}</b></div><div><small>Countries</small><b>${d.ctr.length}</b></div></div>
+    <ol><li><small>Top route</small>${d.rt?d.rt[0].replace('–',' ⇄ '):'—'}</li><li><small>Longest</small>${d.lng.f} → ${d.lng.t}</li><li><small>Airline</small>${esc(d.al?AL[d.al[0]]||d.al[0]:'—')}</li>${d.persona?`<li><small>Personality</small>${d.persona[0]}</li>`:''}${d.drives.length?`<li><small>Driven</small>${fmt(Math.round(toU(d.dkm)))} ${U()}</li>`:''}</ol></div>
+    <div class="cta"><button type="button" class="wbtn" id="wrSave">Save image</button><button type="button" class="wbtn ghost" id="wrAgain">Replay</button></div>`});
+  return S2.map((s,i)=>({...s,th:WR_THEMES[(i+y)%WR_THEMES.length]}))};
+
+const fmtCU=(v,f)=>f==='n'?fmt(v):String(v);
+const runCount=el=>{el.querySelectorAll('.cu').forEach(c=>{const to=+c.dataset.to,f=c.dataset.f;if(reduce){c.textContent=fmtCU(to,f);return}const t0=performance.now(),D=1400;
+  const st=now=>{if(!c.isConnected)return;const u=Math.min(1,(now-t0)/D),e=1-Math.pow(1-u,3);c.textContent=fmtCU(Math.round(to*e),f);if(u<1)requestAnimationFrame(st)};requestAnimationFrame(st)})};
+const yirTick=()=>{clearTimeout(yirT);if(reduce||yirPaused)return;const s=yirS[yirI];if(!s||s.final)return;yirStart=performance.now();yirT=setTimeout(()=>showSlide(yirI+1),yirLeft||YIR_MS)};
+const showSlide=i=>{if(i<0)i=0;if(i>yirS.length-1){return}yirI=i;const s=yirS[yirI],body=$('yirBody'),dlg=$('yir');yirLeft=0;
+  if(!s){body.innerHTML='<div class="sl"><b>No flights</b></div>';return}
+  dlg.style.setProperty('--a',s.th[0]);dlg.style.setProperty('--b',s.th[1]);dlg.style.setProperty('--c',s.th[2]);
+  body.innerHTML=`<div class="wr ${s.cls}">${s.html}</div>`;runCount(body);
+  $('yirBars').innerHTML=yirS.map((_,k)=>`<i class="${k<yirI?'done':k===yirI?'now':''}"><b style="animation-duration:${YIR_MS}ms"></b></i>`).join('');
+  dlg.classList.toggle('paused',false);yirPaused=false;
+  if(s.final){$('wrSave').onclick=wrSave;$('wrAgain').onclick=()=>showSlide(0)}
+  yirTick()};
+const yirPause=on=>{const s=yirS[yirI];if(!s||s.final)return;if(on&&!yirPaused){yirPaused=true;yirLeft=Math.max(400,(yirLeft||YIR_MS)-(performance.now()-yirStart));clearTimeout(yirT);$('yir').classList.add('paused')}
+  else if(!on&&yirPaused){yirPaused=false;$('yir').classList.remove('paused');yirStart=performance.now();yirT=setTimeout(()=>showSlide(yirI+1),yirLeft)}};
+const openYir=y=>{y=y||(S.year!=='all'?S.year:YEARS[YEARS.length-1]);yirY=y;$('yirY').innerHTML=YEARS.slice().reverse().map(v=>`<option value="${v}"${v===y?' selected':''}>${v}</option>`).join('');yirS=wrSlides(y);
   if(yir.showModal)yir.showModal();else yir.setAttribute('open','');showSlide(0)};
+/* the summary card as an image */
+const wrSave=async()=>{const s=wrData(yirY);if(!s)return;const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const th=yirS[yirS.length-1].th,bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,th[0]);bg.addColorStop(.55,th[1]);bg.addColorStop(1,th[2]);g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.12)';g.beginPath();g.roundRect(80,260,W-160,1300,48);g.fill();g.fillStyle='#fff';g.textBaseline='alphabetic';
+  g.font='600 44px Geist, Inter, system-ui, sans-serif';g.fillText('Flight Log',140,200);g.font='800 150px Geist, Inter, system-ui, sans-serif';g.fillText(String(s.y),130,420+40);
+  g.font='600 40px Geist, Inter, system-ui, sans-serif';g.globalAlpha=.85;g.fillText('Wrapped',140,520);g.globalAlpha=1;
+  const tiles=[['Flights',String(s.Y.length)],[U()==='mi'?'Miles':'Km',fmt(Math.round(toU(s.km)))],['Airports',String(s.ports.length)],['Countries',String(s.ctr.length)]];
+  tiles.forEach(([k,v],i)=>{const x=140+(i%2)*420,y=640+Math.floor(i/2)*230;g.globalAlpha=.75;g.font='500 36px Geist, Inter, sans-serif';g.fillText(k,x,y);g.globalAlpha=1;g.font='800 96px Geist, Inter, sans-serif';g.fillText(v,x,y+100)});
+  const rows=[['Top route',s.rt?s.rt[0].replace('–',' ⇄ '):'—'],['Longest',`${s.lng.f} → ${s.lng.t}`],['Airline',s.al?AL[s.al[0]]||s.al[0]:'—']].concat(s.persona?[['Personality',s.persona[0]]]:[]).concat(s.drives.length?[['Driven',`${fmt(Math.round(toU(s.dkm)))} ${U()}`]]:[]);
+  rows.forEach(([k,v],i)=>{const y=1150+i*90;g.globalAlpha=.75;g.font='500 34px Geist, Inter, sans-serif';g.fillText(k,140,y);g.globalAlpha=1;g.font='700 44px Geist, Inter, sans-serif';g.textAlign='right';g.fillText(v,W-140,y);g.textAlign='left'});
+  g.globalAlpha=.7;g.font='500 32px Geist, Inter, sans-serif';g.fillText(location.host?location.host+location.pathname.replace(/index\.html$/,''):'Flight Log',140,H-120);g.globalAlpha=1;
+  const url=c.toDataURL('image/png'),name=`flight-log-${s.y}-wrapped.png`;
+  try{if(dl){await dl.save({filename:name,data:url.split(',')[1],encoding:'base64',mimeType:'image/png'});toast('Saved');return}}catch(e){}
+  try{const blob=await (await fetch(url)).blob(),file=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`My ${s.y} in flights`});return}}catch(e){}
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()};
 $('yirB').addEventListener('click',()=>openYir());
-$('yirY').addEventListener('change',e=>{yirS=slidesFor(+e.target.value);showSlide(0)});
-$('yirPrev').addEventListener('click',()=>showSlide(yirI-1));$('yirNext').addEventListener('click',()=>showSlide(yirI+1));
-$('yirX').addEventListener('click',()=>yir.close());yir.addEventListener('close',()=>clearTimeout(yirT));
-yir.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(yirI+1);if(e.key==='ArrowLeft')showSlide(yirI-1)});
+$('yirY').addEventListener('change',e=>{yirY=+e.target.value;yirS=wrSlides(yirY);showSlide(0)});
+$('yirPrev').addEventListener('click',()=>showSlide(yirI-1));$('yirNext').addEventListener('click',()=>{if(yirS[yirI]&&yirS[yirI].final)return;showSlide(yirI+1)});
+$('yirX').addEventListener('click',()=>yir.close());yir.addEventListener('close',()=>{clearTimeout(yirT);yirPaused=false});
+yir.addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(yirI+1);if(e.key==='ArrowLeft')showSlide(yirI-1);if(e.key===' '){e.preventDefault();yirPause(!yirPaused)}});
+{let hold=null,held=false;const zone=e=>e.target.closest('#yirBody,.nav');
+  yir.addEventListener('pointerdown',e=>{if(!zone(e)||e.target.closest('button:not(.nav),select'))return;held=false;hold=setTimeout(()=>{held=true;yirPause(true)},220)});
+  ['pointerup','pointercancel'].forEach(ev=>yir.addEventListener(ev,()=>{clearTimeout(hold);if(yirPaused&&held)yirPause(false)}));
+  yir.addEventListener('click',e=>{if(held&&e.target.closest('.nav')){e.stopPropagation();e.preventDefault();held=false}},true)}
+window.__yir={open:openYir,show:showSlide,slides:()=>yirS};
 
 /* ================= poster ================= */
 let dl=null;
