@@ -582,6 +582,21 @@ tr.flash{animation:none;background:color-mix(in srgb,var(--coral) 18%,transparen
 .mk-Boeing{background:var(--blue)}.mk-Airbus{background:var(--coral)}.mk-Other{background:var(--mute)}
 @media(max-width:900px){.dd{grid-template-columns:minmax(0,1fr)}.spot{grid-template-columns:minmax(0,1fr)}}
 .worst.saves b{color:var(--good)}
+.achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ach{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:14px 10px 12px;border-radius:16px;background:var(--track);border:1px solid var(--stroke);overflow:hidden}
+.ach .ai{font-size:30px;line-height:1;width:54px;height:54px;display:grid;place-items:center;border-radius:50%;background:var(--glass);margin-bottom:4px;filter:grayscale(1);opacity:.45}
+.ach b{font-size:13.5px;line-height:1.25}.ach small{color:var(--mute);font-size:11.5px;line-height:1.3}
+.ach.on{background:linear-gradient(160deg,color-mix(in srgb,var(--coral) 16%,var(--glass)),color-mix(in srgb,var(--cyan) 12%,var(--glass)));border-color:color-mix(in srgb,var(--coral) 35%,var(--stroke))}
+.ach.on .ai{filter:none;opacity:1;background:radial-gradient(circle at 35% 30%,#fff8,transparent 60%),linear-gradient(135deg,#ffd76a,#ff9f43);box-shadow:0 4px 14px rgba(255,159,67,.35)}
+.ach .ap{width:80%;height:4px;border-radius:2px;background:var(--glass);margin-top:6px;overflow:hidden}.ach .ap i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:2px}
+.ach .al{font-variant-numeric:tabular-nums}
+.ach.on::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-100%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.ach{opacity:0;transform:translateY(10px) scale(.96)}
+ .ach.in{opacity:1;transform:none;transition:opacity .45s ease calc(var(--k)*45ms),transform .45s cubic-bezier(.2,1.4,.4,1) calc(var(--k)*45ms)}
+ .ach.on.in::after{animation:shine 1.4s ease calc(var(--k)*45ms + .3s) 1}
+ .ach.fresh.in .ai{animation:pop .9s cubic-bezier(.2,1.6,.4,1) .4s 1}.ach.fresh{box-shadow:0 0 0 2px var(--coral)}}
+@keyframes shine{to{transform:translateX(100%)}}@keyframes pop{0%{transform:scale(.3) rotate(-30deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+@media(max-width:640px){.achs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -691,6 +706,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <section class="glass card" id="s-compare" data-nav="Year vs year" style="margin-top:14px"><header><h2>Year vs year</h2><span class="yvsel"><select id="yvA" aria-label="First year"></select><button type="button" class="ibtn" id="yvSwap" aria-label="Swap years">⇄</button><select id="yvB" aria-label="Second year"></select></span></header><div id="yvBody" class="yv"></div></section>
   <section id="s-milestones" data-nav="Home base &amp; milestones" class="glass card" style="margin-top:14px"><div class="hm2"><div><header><h2 id="homeH">Home base</h2><span>Where you lived</span></header><div id="homes" class="homes"></div></div>
       <div><header><h2>Milestones</h2><span>Next goals</span></header><div class="miles" id="miles"></div></div></div></section>
+  <section class="glass card" id="s-ach" data-nav="Achievements" style="margin-top:14px"><header><h2 id="achH">Achievements</h2><span>All-time · hover for details</span></header><div id="achGrid"></div></section>
   <section id="s-ontime" data-nav="On-time record" class="glass card" style="margin-top:14px"><header><h2 id="otH">On-time record</h2><span>Actual vs scheduled gate arrival</span></header><div id="otBody" class="ot"></div></section>
   <section id="s-airlines" data-nav="Airlines, fleet &amp; routes" class="row3">
     <div class="glass card"><header><h2 id="whoH">Airlines</h2><span>Click to filter</span></header><div class="bars" id="bAir"></div></div>
@@ -1131,7 +1147,7 @@ const renderNext=()=>{clearInterval(NEXT_T);const el=$('next');if(S.share){el.hi
 const ordinal=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 
 const render=()=>{stop();if(S.year!=='all'&&!YEARS.includes(S.year))S.year='all';if(S.al!=='all'&&!AL[S.al])S.al='all';
-  const L=cur();seq=L.slice().reverse();S.t=null;S.trip=null;S.tripKey=null;renderNext();renderChips();renderKPIs(L);drawFrame();renderCharts(L);renderRecs(L);renderInsights(L);renderQuality();renderLog(L);renderExtras(L);syncURL();
+  const L=cur();seq=L.slice().reverse();S.t=null;S.trip=null;S.tripKey=null;renderNext();renderChips();renderKPIs(L);drawFrame();renderCharts(L);renderRecs(L);renderInsights(L);renderQuality();renderLog(L);renderExtras(L);renderAch();syncURL();
   $('build').textContent=`${ALL.length} flights · ${YEARS[0]}–${YEARS[YEARS.length-1]}`};
 
 /* ---------- live sync with the Google Sheet ---------- */
@@ -1200,7 +1216,7 @@ const watch=()=>{const h=k=>ev=>{if(ev.type==='data'){const p=ev.result.payload,
     live[k]=vals;live.at=ev.result.cache?ev.result.cache.storedAt:Date.now();apply()}else onErr(ev.error)};
   mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:TAB+'!A:Z'},h('v'),{refetchInterval:60000});
   mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Coords!A:C'},h('c'),{refetchInterval:300000});
-  mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Ground!A:O'},ev=>{if(ev.type!=='data')return;const p=ev.result.payload,v=p&&(p.values||(p.content&&p.content.values));if(Array.isArray(v)){live.g=v;setGround(v);if(ALL.length){renderTrips(cur());renderExtras(cur());if($('stamps')){$('stamps').querySelectorAll('.land').forEach(e=>e.remove());$('stamps').insertAdjacentHTML('beforeend',landStamps(cur()))}}}},{refetchInterval:300000})};
+  mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Ground!A:O'},ev=>{if(ev.type!=='data')return;const p=ev.result.payload,v=p&&(p.values||(p.content&&p.content.values));if(Array.isArray(v)){live.g=v;setGround(v);if(ALL.length){renderTrips(cur());renderExtras(cur());renderAch();if($('stamps')){$('stamps').querySelectorAll('.land').forEach(e=>e.remove());$('stamps').insertAdjacentHTML('beforeend',landStamps(cur()))}}}},{refetchInterval:300000})};
 $('sync').addEventListener('click',async()=>{window.__syncTap=Date.now();if(!mcp)return openCx();const st=$('sync').dataset.state;setSync('busy','Syncing…','Reading the flight sheet');
   try{if(st==='off'){const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:TAB+'!A:Z'});const p=r.payload;live.v=p&&(p.values||(p.content&&p.content.values));
       const r2=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Coords!A:C'});const p2=r2.payload;live.c=p2&&(p2.values||(p2.content&&p2.content.values));live.at=Date.now();apply();watch()}
@@ -1745,6 +1761,65 @@ const renderSpot=L=>{const el=$('spotBody');if(!el)return;if(S.share){$('s-spot'
     <div><h3 class="h3">Families flown</h3><div class="bars">${fams.map(([f,n])=>`<span class="n">${esc(f)}</span><span class="t"><i style="width:${n/fm*100}%"></i></span><span class="k">${n}</span>`).join('')}</div>
       <div class="mk">${mk.map(([m,n])=>`<span style="flex:${n}" class="mk-${m}" data-tip="${m}: ${n} flights">${m} ${Math.round(n/tot*100)}%</span>`).join('')}</div>
       <p class="sub2">Biggest: ${esc(big?big.ac:'—')} · smallest: ${esc(small?small.ac:'—')}${inf?` · ${inf} flight${inf>1?'s':''} with an inferred type`:''}</p></div></div>`};
+
+/* ================= achievements ================= */
+const ACH_EARTH=40075,ACH_MOON=384400;
+const achCross=(ev,tgt)=>{ev=ev.slice().sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);let s=0;for(const [d,v] of ev){s+=v;if(s>=tgt)return {v:s,d}}return {v:s,d:null}};
+const achDistinct=(L,keyFn)=>{const seen=new Set(),ev=[];L.slice().sort((a,b)=>a.d<b.d?-1:1).forEach(x=>[].concat(keyFn(x)).filter(Boolean).forEach(k=>{if(!seen.has(k)){seen.add(k);ev.push([x.d,1])}}));return ev};
+const isWide=a=>/747|767|777|787|A330|A340|A350|A380|A339|A346|A359/.test(a||'');
+const achList=()=>{const F=FLOWN.slice().sort((a,b)=>a.d<b.d?-1:1),CI=connInfo(F),ctr=x=>[x.f,x.t].map(c=>AP[c]&&AP[c][4]),cont=k=>CONT[ISO2[k]]||(ISO2[k]?'Europe':''),D=F.map(x=>({x,m:delayOf(x)})).filter(o=>o.m!=null);
+  const mi=k=>fmt(Math.round(toU(k))),Ukm=U();
+  const eu=new Set(Object.keys(ISO2).filter(k=>cont(k)==='Europe')),usEu=x=>{const [a,b]=ctr(x);return (a==='United States'&&eu.has(b))||(b==='United States'&&eu.has(a))};
+  const redeye=x=>x.dep&&x.arr&&(+x.dep.slice(0,2)>=21||+x.dep.slice(0,2)<2)&&(+x.dur||0)>=180&&x.arr<x.dep;
+  let st=new Set();try{const SS=stayStates(buildTrips(F));F.forEach(x=>[x.f,x.t].forEach(c=>{if(!CI.transit.has(c)){const s=stateOf(c);if(s)st.add(s)}}));SS.road.forEach(s=>st.add(s));EXTRA_ST.forEach(e=>st.add(e.s))}catch(e){}
+  const dkm=GROUND.reduce((s,g)=>s+(g.gkm||0),0),drEv=GROUND.map(g=>[g.d,g.gkm||0]);
+  const months=new Set(F.map(x=>x.m)),yrs=new Set(F.map(x=>x.y));
+  const byMon=count(F,x=>x.d.slice(0,7)),busy=byMon[0],al1=count(F,x=>x.al)[0],ap1=count(F.flatMap(x=>[x.f,x.t]),c=>c)[0];
+  const rep=count(F.filter(x=>x.reg),x=>x.reg).filter(([,n])=>n>1);
+  const A=[
+    ['dist1','🌍','Around the world',`Fly ${mi(ACH_EARTH)} ${Ukm}, one lap of the Earth`,achCross(F.map(x=>[x.d,x.km]),ACH_EARTH),ACH_EARTH,v=>`${mi(v)} / ${mi(ACH_EARTH)} ${Ukm}`],
+    ['dist5','🛰️','Five laps',`Fly 5× around the Earth`,achCross(F.map(x=>[x.d,x.km]),ACH_EARTH*5),ACH_EARTH*5,v=>`${(v/ACH_EARTH).toFixed(1)} / 5 laps`],
+    ['moon','🌙','To the Moon',`Fly the ${mi(ACH_MOON)} ${Ukm} to the Moon`,achCross(F.map(x=>[x.d,x.km]),ACH_MOON),ACH_MOON,v=>`${Math.round(v/ACH_MOON*100)}% of the way`],
+    ['f50','✈️','Frequent flyer','Log 50 flights',achCross(F.map(x=>[x.d,1]),50),50],
+    ['f100','🎖️','Century','Log 100 flights',achCross(F.map(x=>[x.d,1]),100),100],
+    ['f250','🏆','Road to 250','Log 250 flights',achCross(F.map(x=>[x.d,1]),250),250],
+    ['ap25','🛬','Airport collector','Land at 25 different airports',achCross(achDistinct(F,x=>[x.f,x.t]),25),25],
+    ['ap50','🗺️','Airport hoarder','Land at 50 different airports',achCross(achDistinct(F,x=>[x.f,x.t]),50),50],
+    ['c5','🛂','Stamp collector','Visit 5 countries',achCross(achDistinct(F,ctr),5),5],
+    ['c10','🌐','Globetrotter','Visit 10 countries',achCross(achDistinct(F,ctr),10),10],
+    ['cont3','🧭','Three continents','Fly to 3 continents',achCross(achDistinct(F,x=>ctr(x).map(cont)),3),3],
+    ['st25','🇺🇸','Halfway across America','Fly to or stay a night in 25 states',{v:st.size,d:st.size>=25?'':null},25,v=>`${v} / 50 states`],
+    ['st50','🦅','All 50','Fly to or stay a night in all 50 states',{v:st.size,d:st.size>=50?'':null},50,v=>`${v} / 50 states`],
+    ['pond','🌊','Across the pond','Fly between the US and Europe',achCross(F.filter(usEu).map(x=>[x.d,1]),1),1],
+    ['aloha','🌺','Aloha','Fly to Hawaii',achCross(F.filter(x=>/^(HNL|OGG|KOA|LIH|ITO)$/.test(x.t)).map(x=>[x.d,1]),1),1],
+    ['long','⏱️','Long hauler','Sit through a flight of 10+ hours',achCross(F.filter(x=>+x.dur>=600).map(x=>[x.d,1]),1),1],
+    ['red','🌘','Red-eye survivor','Take an overnight flight',achCross(F.filter(redeye).map(x=>[x.d,1]),1),1],
+    ['red5','🦉','Night owl','Take 5 red-eyes',achCross(F.filter(redeye).map(x=>[x.d,1]),5),5],
+    ['early','🌅','Dawn patrol','Depart before 6 am',achCross(F.filter(x=>x.dep&&+x.dep.slice(0,2)<6).map(x=>[x.d,1]),1),1],
+    ['wide','🛫','Twin aisles','Fly a widebody jet',achCross(F.filter(x=>isWide(x.ac)).map(x=>[x.d,1]),1),1],
+    ['b747','👑','Queen of the Skies','Fly on a Boeing 747',achCross(F.filter(x=>/747/.test(x.ac||'')).map(x=>[x.d,1]),1),1],
+    ['fam10','🧩','Type rater','Fly 10 different aircraft types',achCross(achDistinct(F.filter(x=>x.ac&&!/inferred/i.test(x.note||'')),x=>x.ac.replace(/\s*\(.*\)$/,'')),10),10],
+    ['tail2','🔁','Déjà vu','Fly the exact same plane twice',{v:rep.length?2:Math.min(1,F.filter(x=>x.reg).length),d:rep.length?F.filter(x=>x.reg===rep[0][0])[1].d:null},2,v=>rep.length?`${rep.length} repeat tail${rep.length>1?'s':''}`:'not yet'],
+    ['al50','💳','Loyalist',`50 flights on one airline`,{v:al1?al1[1]:0,d:al1&&al1[1]>=50?achCross(F.filter(x=>x.al===al1[0]).map(x=>[x.d,1]),50).d:null},50,v=>`${v} on ${al1?esc(AL[al1[0]]||al1[0]):'—'}`],
+    ['hub100','🏠','Regular',`Pass through one airport 100 times`,{v:ap1?ap1[1]:0,d:ap1&&ap1[1]>=100?achCross(F.filter(x=>x.f===ap1[0]||x.t===ap1[0]).map(x=>[x.d,1]),100).d:null},100,v=>`${v} at ${ap1?ap1[0]:'—'}`],
+    ['busy','📆','Busy month','Fly 6 times in one month',{v:busy?busy[1]:0,d:busy&&busy[1]>=6?F.filter(x=>x.d.slice(0,7)===busy[0])[5].d:null},6,v=>busy?`best: ${v} in ${MON[+busy[0].slice(5,7)-1]} ${busy[0].slice(0,4)}`:''],
+    ['year12','🗓️','All year round','Fly in every calendar month',{v:months.size,d:months.size>=12?'':null},12,v=>`${v} / 12 months`],
+    ['dec','🔟','Decade of flying','Fly in 10 different years',achCross(achDistinct(F,x=>String(x.y)),10),10,v=>`${v} / 10 years`],
+    ['ontime','🎯','Clockwork','Land early or on time 10 flights in a row',(()=>{let r=0,b=0,d=null;D.slice().sort((a,b)=>a.x.d<b.x.d?-1:1).forEach(o=>{r=o.m<=0?r+1:0;if(r>b){b=r;if(b>=10&&!d)d=o.x.d}});return {v:b,d}})(),10,v=>`best streak: ${v}`],
+    ['delay3','🧘','Patience','Survive a 3-hour delay',achCross(D.filter(o=>o.m>=180).map(o=>[o.x.d,1]),1),1],
+    ['road1k','🚗','Road warrior',`Drive ${mi(1609*2)} ${Ukm} on logged road trips`,achCross(drEv,1609*2),1609*2,v=>`${mi(v)} / ${mi(1609*2)} ${Ukm}`],
+    ['border','🍁','Border run','Cross into another country by road',{v:Object.keys(AP).some(c=>AP[c][5]==='place'&&AP[c][4]!=='United States'&&GROUND.some(g=>g.t===c))?1:0,d:(GROUND.find(g=>AP[g.t]&&AP[g.t][5]==='place'&&AP[g.t][4]!=='United States')||{}).d||null},1]
+  ];
+  return A.map(([id,ic,t,d,r,tgt,fmtv])=>({id,ic,t,d,v:r.v,tgt,date:r.v>=tgt?(r.d||''):null,done:r.v>=tgt,p:Math.min(1,r.v/tgt),lab:fmtv?fmtv(r.v):`${fmt(Math.round(r.v))} / ${fmt(tgt)}`}))};
+let ACH_OBS=null;
+const renderAch=()=>{const el=$('achGrid');if(!el||!ALL||!ALL.length)return;const A=achList(),done=A.filter(a=>a.done).sort((a,b)=>(b.date||'')<(a.date||'')?-1:1),todo=A.filter(a=>!a.done).sort((a,b)=>b.p-a.p);
+  let seen=null;try{seen=JSON.parse(localStorage.getItem('fl_ach')||'null')}catch(e){}
+  const ready=isLive&&!!live.g,fresh=ready&&seen?done.filter(a=>!seen.includes(a.id)):[];if(ready)try{localStorage.setItem('fl_ach',JSON.stringify(done.map(a=>a.id)))}catch(e){}
+  $('achH').textContent=`Achievements · ${done.length} of ${A.length} unlocked`;
+  const card=(a,k)=>`<div class="ach${a.done?' on':''}${fresh.includes(a)?' fresh':''}" style="--k:${k}" data-tip="${esc(a.d)}${a.done&&a.date?' · unlocked '+dlabel(a.date.slice(0,10)):''}"><span class="ai">${a.ic}</span><b>${esc(a.t)}</b><small>${a.done?(a.date?dlabel(a.date.slice(0,10)):'Unlocked'):esc(a.d)}</small>${a.done?'':`<span class="ap"><i style="width:${(a.p*100).toFixed(0)}%"></i></span><small class="al">${a.lab}</small>`}</div>`;
+  el.innerHTML=`<div class="achs">${done.map(card).join('')}</div>${todo.length?`<h3 class="h3" style="margin:18px 0 10px">Still to unlock <small>closest first</small></h3><div class="achs">${todo.map(card).join('')}</div>`:''}`;
+  if(fresh.length){const f=fresh[0];setTimeout(()=>{const t=$('toast');t.innerHTML=`${f.ic} Achievement unlocked: <b>${esc(f.t)}</b>${fresh.length>1?` +${fresh.length-1} more`:''}`;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),5000)},800)}
+  if(!reduce&&'IntersectionObserver' in window){if(ACH_OBS)ACH_OBS.disconnect();ACH_OBS=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ACH_OBS.unobserve(e.target)}}),{threshold:.2});el.querySelectorAll('.ach').forEach(x=>ACH_OBS.observe(x))}else el.querySelectorAll('.ach').forEach(x=>x.classList.add('in'))};
 
 const verifyRow=async x=>{const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:`${TAB}!A${x.row}:D${x.row}`},{cache:{refresh:true}}),p=r.payload,v=((p&&(p.values||(p.content&&p.content.values)))||[[]])[0]||[];
   const a=parseAp(v[2]),b=parseAp(v[3]);return pDate(v[0])===x.d&&a&&b&&a.c===x.f&&b.c===x.t};
