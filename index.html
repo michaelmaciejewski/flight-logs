@@ -1123,7 +1123,7 @@ const onErr=e=>{const c=e&&e.code;
   if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed')return denied(['Snapshot','Live sync isn’t available in this view. Showing the saved snapshot.']);
   if(c==='tool_error')return setSync('warn','Sync error',(e.message||'The sheet read failed')+' — showing the last good data.');
   if(c==='network')return setSync('warn','Offline',copyAt||live.at?'Couldn’t reach the sheet; showing the copy saved on this device. Click to retry.':'Couldn’t reach the sheet; showing the saved snapshot. Click to retry.');
-  setSync('warn','Sync paused',`Couldn’t reach Google Sheets (${c||'error'}); showing the last good data. Click to retry.`)};
+  setSync('warn','Sync paused',`${c?`Couldn’t reach Google Sheets (${c})`:`Problem reading the sheet: ${(e&&e.message)||'unknown error'}`}; showing the last good data. Click to retry.`);if(!c&&e)console.error(e)};
 const watch=()=>{const h=k=>ev=>{if(ev.type==='data'){const p=ev.result.payload,vals=p&&(p.values||(p.content&&p.content.values));
     if(!Array.isArray(vals)){setSync('warn','Sync error','Unexpected reply from Google Sheets; showing the last good data.');return}
     live[k]=vals;live.at=ev.result.cache?ev.result.cache.storedAt:Date.now();apply()}else onErr(ev.error)};
