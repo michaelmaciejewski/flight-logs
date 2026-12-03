@@ -552,6 +552,24 @@ dialog.story .yb .wr.summary{pointer-events:auto}
 .pasteRow{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}.pasteRow .ibtn{height:32px}
 .pasteDup{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--coral) 14%,transparent)}
 [hidden]{display:none!important}
+.next{align-items:flex-start}.next .nx{display:flex;flex-direction:column;gap:2px;min-width:0}.next .nxr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.next .cd{font:600 15px Geist,sans-serif;font-variant-numeric:tabular-nums;color:var(--coral)}.next em{font-style:normal;color:var(--coral)}
+.next .nxa{font-size:12px;color:var(--blue);text-decoration:none;margin-top:2px}.next .nxa:hover{text-decoration:underline}
+.next .air{position:relative;display:inline-block;width:120px;height:4px;border-radius:2px;background:var(--track);align-self:center}.next .air i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--coral)}.next .air b{position:absolute;top:-9px;transform:translateX(-50%);font-size:13px}
+.next .dl{font:600 13px Geist,sans-serif;padding:1px 8px;border-radius:99px;background:var(--track)}.next .dl.late{color:#fff;background:var(--coral)}.next .dl.early{color:#fff;background:var(--good)}
+.pulse.done{animation:none;opacity:.5}
+dialog.srch{width:min(640px,94vw);max-height:min(640px,86vh);padding:10px;border-radius:18px;top:8vh;margin:0 auto;color:var(--ink);overflow:hidden;display:none;flex-direction:column}
+dialog.srch[open]{display:flex}dialog.srch::backdrop{background:rgba(5,10,18,.45);backdrop-filter:blur(3px)}
+.srI{display:flex;align-items:center;gap:10px;padding:4px 6px 8px;border-bottom:1px solid var(--stroke);color:var(--mute)}
+.srI input{flex:1;font:500 17px Geist,sans-serif;border:0;outline:0;background:transparent;color:var(--ink);min-width:0}.srI .ibtn{height:30px;font-size:12px}
+#srHint{padding:6px 8px}#srL{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#srL li{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;cursor:pointer}#srL li[aria-selected=true]{background:var(--track)}
+#srL .st{display:flex;flex-direction:column;min-width:0}#srL .st small{color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk{flex:none;font:600 10px Geist,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:3px 7px;border-radius:6px;background:var(--track);color:var(--mute);min-width:62px;text-align:center}
+.sk-Trip,.sk-Roadtrip{color:var(--coral)}.sk-Plane,.sk-Aircraft{color:var(--blue)}.sk-Airport,.sk-Place{color:var(--good)}
+@keyframes flashb{0%,60%{box-shadow:0 0 0 3px var(--coral)}100%{box-shadow:0 0 0 0 transparent}}.flash{animation:flashb 2.2s ease-out;border-radius:12px}
+tr.flash{animation:none;background:color-mix(in srgb,var(--coral) 18%,transparent)}
+@media(max-width:640px){dialog.srch{top:0;width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}}
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -615,7 +633,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <button class="ibtn" id="units" type="button" aria-label="Switch distance units">mi</button>
     <button class="ibtn sync" id="sync" type="button" data-state="busy" aria-label="Sync status. Click to refresh from the sheet"><i></i><span id="syncT">Loading…</span></button>
     <button class="ibtn add" id="addB" type="button" disabled aria-label="Add flight"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="hide-sm">Add flight</span></button>
-    <button class="ibtn hide-sm" id="kb" type="button" aria-label="Search flights"><kbd>/</kbd></button>
+    <button class="ibtn" id="kb" type="button" aria-label="Search (press /)" data-tip="Search flights, trips, planes, places · press /"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
   </div>
 </div>
 
@@ -788,6 +806,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <label class="sub2" style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" id="impOw"> Also replace times that already differ in my sheet</label>
   <div id="impR" class="sub2" aria-live="polite" style="min-height:1.4em"></div>
   <div class="btns"><button class="ibtn" type="button" id="impX">Close</button><button class="ibtn add" type="button" id="impGo" disabled>Update sheet</button></div></dialog>
+<dialog id="srch" class="glass srch" aria-label="Search"><div class="srI"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srQ" type="search" placeholder="Search flights, trips, planes, places…" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-controls="srL" aria-expanded="true"><button type="button" class="ibtn" onclick="this.closest('dialog').close()">Esc</button></div><div class="sub2" id="srHint"></div><ul id="srL" role="listbox"></ul></dialog>
 <div id="tip" role="tooltip"></div>
 <div id="toast" class="glass" role="status"></div>
 
@@ -1068,9 +1087,36 @@ const renderChips=()=>{const al=S.al!=='all'?`<button class="chip" type="button"
 const setYear=y=>{S.year=y;S.sel=null;render()};
 const setAl=a=>{S.al=a;S.sel=null;render()};
 $('units').addEventListener('click',()=>{S.mi=!S.mi;$('units').textContent=U();render()});
-const renderNext=()=>{if(!NEXT||S.share){$('next').hidden=true;return}const wd=new Date(NEXT.d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'});
-  const dd=Math.round((Date.parse(NEXT.d+'T12:00:00')-Date.parse(todayISO()+'T12:00:00'))/864e5),when=dd===0?'today':dd===1?'tomorrow':`in ${dd} days`;
-  $('next').hidden=false;$('next').innerHTML=`<span class="pulse" aria-hidden="true"></span><div><small>Next flight ${when} · ${wd}, ${dlabel(NEXT.d)}</small><b>${NEXT.f} → ${NEXT.t}</b><small>${esc(NEXT.fn)}${NEXT.dep?' · '+ampm(NEXT.dep):''}${NEXT.ac?' · '+esc(NEXT.ac):''}</small></div>`};
+/* ================= upcoming flight card ================= */
+const icaoAl=k=>{const m=String(RAW.al[k]||'').match(/\(([A-Z0-9]{2})\/([A-Z]{3})\)/);return m?m[2]:''};
+const trackURL=x=>{const ic=icaoAl(x.al),n=String(x.fn||'').replace(/^[A-Z0-9]{2}/,'');return ic&&n?`https://www.flightaware.com/live/flight/${ic}${n}`:''};
+const fTimes=x=>{const tzF=TZ[x.f],tzT=TZ[x.t];let dep,arr;
+  try{dep=x.aDep&&tzF?toUTC(tzF,x.aDep.slice(0,10),x.aDep.slice(11,16)):tzF?toUTC(tzF,x.d,x.dep||'12:00'):Date.parse(x.d+'T'+(x.dep||'12:00')+':00')}catch(e){dep=Date.parse(x.d+'T12:00:00')}
+  try{if(x.aArr&&tzT)arr=toUTC(tzT,x.aArr.slice(0,10),x.aArr.slice(11,16));else if(x.arr&&tzT){for(const k of [0,1,-1,2]){const a=toUTC(tzT,addDay(x.d,k),x.arr);if(a>dep&&a-dep<20*3600e3){arr=a;break}}}}catch(e){}
+  if(!arr)arr=dep+((+x.dur||(x.km/800*60+30))*6e4);return [dep,arr]};
+const cdTxt=ms=>{const m=Math.max(0,Math.round(ms/6e4)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return d?`${d}d ${h}h`:h?`${h}h ${mi}m`:`${mi}m`};
+const delayTxt=m=>m==null?'':m>=5?`${m>=60?Math.floor(m/60)+'h ':''}${m%60}m late`:m<=-5?`${-m}m early`:'on time';
+let NEXT_T=null;
+const renderNext=()=>{clearInterval(NEXT_T);const el=$('next');if(S.share){el.hidden=true;return}
+  const now=Date.now(),cand=ALL.filter(x=>x.d>=addDay(todayISO(),-3)).map(x=>({x,t:fTimes(x)})).sort((a,b)=>a.t[0]-b.t[0]);
+  const live=cand.find(c=>c.t[1]>now),last=cand.filter(c=>c.t[1]<=now).pop();
+  const card=(c,mode)=>{const x=c.x,[d0,d1]=c.t,wd=new Date(x.d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'}),cityF=AP[x.f]?AP[x.f][0]:x.f,cityT=AP[x.t]?AP[x.t][0]:x.t;
+    const same=ALL.filter(y=>y.ac&&y.ac===x.ac&&y!==x&&y.d<=x.d).length,sameTail=x.reg?ALL.filter(y=>y.reg===x.reg&&y!==x).length:0;
+    const then=mode!=='recap'?ALL.filter(y=>y.d>=x.d&&y!==x).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.dep||'')<(b.dep||'')?-1:1).find(y=>y.f===x.t||city(y.f)===city(x.t)):null;
+    const tr=trackURL(x),dl=mode==='recap'&&typeof delayOf==='function'?delayOf(x):null;
+    let head,big;if(mode==='soon'){const dd=Math.round((Date.parse(x.d+'T12:00:00')-Date.parse(todayISO()+'T12:00:00'))/864e5);head=`Next flight · ${dd<=0?'today':dd===1?'tomorrow':wd+', '+dlabel(x.d)}`;big=`<span class="cd" data-t="${d0}">${cdTxt(d0-now)}</span>`}
+    else if(mode==='air'){const p=Math.min(1,Math.max(0,(now-d0)/(d1-d0)));head='In the air';big=`<span class="air"><i style="width:${(p*100).toFixed(0)}%"></i><b style="left:${(p*100).toFixed(0)}%">✈</b></span><span class="cd" data-t="${d1}">lands in ${cdTxt(d1-now)}</span>`}
+    else{head=`${now-d1<12*3600e3?'Just landed':'Last flight'} · ${wd}, ${dlabel(x.d)}`;big=dl!=null?`<span class="dl ${dl>=15?'late':dl<=-5?'early':''}">${delayTxt(dl)}</span>`:''}
+    return `<span class="pulse${mode==='recap'?' done':''}" aria-hidden="true"></span><div class="nx"><small>${head}</small><div class="nxr"><b>${x.f} → ${x.t}</b>${big}</div>
+      <small>${esc(cityF)} to ${esc(cityT)} · ${esc(x.fn||'')}${x.dep&&mode!=='recap'?' · departs '+ampm(x.dep):''}${x.dur?' · '+hm(+x.dur):''} · ${dist(x.km)}</small>
+      ${x.ac||x.reg?`<small>${esc(x.ac||'')}${x.reg?' · '+esc(x.reg):''}${sameTail?` · <em>you’ve flown this exact plane ${sameTail===1?'once':sameTail+' times'} before</em>`:same?` · ${ordinal(same+1)} time on this type`:''}</small>`:''}
+      ${then?`<small>Then ${then.f} → ${then.t} · ${dlabel(then.d)}</small>`:''}
+      ${tr&&mode!=='recap'?`<a class="nxa" href="${tr}" target="_blank" rel="noopener">Track live ↗</a>`:''}</div>`};
+  if(live)el.innerHTML=card(live,live.t[0]>now?'soon':'air');else if(last&&now-last.t[1]<72*3600e3)el.innerHTML=card(last,'recap');else{el.hidden=true;return}
+  el.hidden=false;el.classList.toggle('recap',!live);
+  NEXT_T=setInterval(()=>{if(!document.body.contains(el))return;let redo=false;el.querySelectorAll('.cd').forEach(c=>{const t=+c.dataset.t,r=t-Date.now();if(r<=0)redo=true;else c.textContent=(c.textContent.startsWith('lands')?'lands in ':'')+cdTxt(r)});if(redo)renderNext()},30000)};
+const ordinal=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+
 const render=()=>{stop();if(S.year!=='all'&&!YEARS.includes(S.year))S.year='all';if(S.al!=='all'&&!AL[S.al])S.al='all';
   const L=cur();seq=L.slice().reverse();S.t=null;S.trip=null;S.tripKey=null;renderNext();renderChips();renderKPIs(L);drawFrame();renderCharts(L);renderRecs(L);renderInsights(L);renderQuality();renderLog(L);renderExtras(L);syncURL();
   $('build').textContent=`${ALL.length} flights · ${YEARS[0]}–${YEARS[YEARS.length-1]}`};
@@ -1605,6 +1651,42 @@ const onPaste=()=>{const t=$('pasteT').value;if(!t.trim()){pasteStatus('');retur
 {let tm=null;$('pasteT').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(onPaste,250)})}
 $('pasteClr').addEventListener('click',()=>{$('pasteT').value='';pasteStatus('');$('pasteDup').hidden=true;$('pasteT').focus()});
 window.__paste={parse:parseFlighty};
+
+/* ================= search palette ================= */
+const srD=$('srch');let SRI=[],srSel=0,srRes=[];
+const srIndex=()=>{const it=[],F=ALL.slice().sort((a,b)=>a.d<b.d?1:-1);
+  F.forEach(x=>it.push({k:'Flight',t:`${x.fn||'Flight'} · ${x.f} → ${x.t}`,s:`${dlabel(x.d)}${x.ac?' · '+x.ac:''}${x.reg&&!S.share?' · '+x.reg:''}`,keys:[x.fn,x.f,x.t,city(x.f),city(x.t),x.ac,S.share?'':x.reg,x.d,x.note,AL[x.al]].filter(Boolean).join(' '),go:()=>srLog(x.fn||x.d,x)}));
+  if(!S.share)count(ALL.filter(x=>x.reg),x=>x.reg).forEach(([r,n])=>{const x=ALL.find(y=>y.reg===r);it.push({k:'Plane',t:r,s:`${x.ac||'Aircraft'} · flown ${n===1?'once':n+' times'}`,keys:r+' '+(x.ac||''),go:()=>srLog(r)})});
+  count(ALL.filter(x=>x.ac),x=>x.ac).forEach(([a,n])=>it.push({k:'Aircraft',t:a,s:`${n} flight${n>1?'s':''}`,keys:a,go:()=>srLog(a.replace(/\s*\(.*\)$/,''))}));
+  const ports=count(ALL.flatMap(x=>[x.f,x.t]),c=>c);ports.forEach(([c,n])=>{if(!AP[c])return;it.push({k:'Airport',t:`${c} · ${AP[c][0]}`,s:`${AP[c][1]} · ${n} visit${n>1?'s':''}`,keys:`${c} ${AP[c][0]} ${AP[c][1]} ${AP[c][4]}`,go:()=>srLog(c)})});
+  Object.keys(AP).filter(c=>AP[c][5]==='place').forEach(c=>it.push({k:'Place',t:AP[c][0],s:`${AP[c][4]} · by road`,keys:`${c} ${AP[c][0]} ${AP[c][4]}`,go:()=>srPlace(c)}));
+  try{buildTrips(ALL.filter(x=>x.d<=todayISO())).forEach(t=>it.push({k:t.flights?'Trip':'Road trip',t:t.title,s:`${dlabel(t.start)}${t.end!==t.start?' – '+dlabel(t.end):''} · ${t.nights} night${t.nights===1?'':'s'}`,keys:`${t.title} ${t.start.slice(0,4)} ${(t.cities||[]).join(' ')} ${t.legs.map(x=>x.f+' '+x.t).join(' ')} ${[...new Set(t.legs.flatMap(x=>[x.f,x.t]).map(c=>AP[c]&&AP[c][4]).filter(Boolean))].map(k=>k+' '+(CONT[ISO2[k]]||(ISO2[k]?'Europe':''))).join(' ')}${t.flights?'':' road drive'}`,go:()=>srTrip(t)}))}catch(e){}
+  return it};
+const srScore=(q,it)=>{const k=it.keys.toLowerCase(),t=it.t.toLowerCase();let sc=0;for(const w of q){const i=k.indexOf(w);if(i<0)return -1;sc+=(t.startsWith(w)?30:0)+(new RegExp('(^|[^a-z0-9])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(k)?10:2)}
+  return sc+({Trip:6,'Road trip':6,Airport:5,Aircraft:5,Plane:4,Place:4,Flight:0}[it.k]||0)};
+const srDraw=()=>{const q=$('srQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!q.length){srRes=SRI.filter(i=>i.k==='Trip'||i.k==='Road trip').slice(0,6);$('srHint').textContent='Recent trips · try a flight number, tail, city, aircraft or year'}
+  else{srRes=SRI.map(i=>[srScore(q,i),i]).filter(a=>a[0]>=0).sort((a,b)=>b[0]-a[0]).slice(0,40).map(a=>a[1]);$('srHint').textContent=srRes.length?`${srRes.length}${srRes.length===40?'+':''} results`:'No matches'}
+  srSel=0;$('srL').innerHTML=srRes.map((i,n)=>`<li role="option" id="sr${n}" aria-selected="${n===0}" data-n="${n}"><span class="sk sk-${i.k.replace(' ','')}">${i.k}</span><span class="st">${esc(i.t)}<small>${esc(i.s)}</small></span></li>`).join('');
+  $('srQ').setAttribute('aria-activedescendant',srRes.length?'sr0':'')};
+const srMove=d=>{if(!srRes.length)return;srSel=(srSel+d+srRes.length)%srRes.length;$('srL').querySelectorAll('li').forEach((l,n)=>l.setAttribute('aria-selected',n===srSel));const l=$('sr'+srSel);l&&l.scrollIntoView({block:'nearest'});$('srQ').setAttribute('aria-activedescendant','sr'+srSel)};
+const srPick=n=>{const i=srRes[n];if(!i)return;srD.close();setTimeout(i.go,30)};
+const openSearch=()=>{SRI=srIndex();$('srQ').value='';srDraw();if(srD.showModal)srD.showModal();else srD.setAttribute('open','');setTimeout(()=>$('srQ').focus(),20)};
+const srAll=()=>{if(S.year!=='all'||S.al!=='all'){S.year='all';S.al='all';S.sel=null;render()}};
+const srLog=(q,x)=>{srAll();$('q').value=q;S.q=q;S.all=true;renderLog(cur());syncURL();const lg=$('log');lg.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  if(x)setTimeout(()=>{const r=[...lg.querySelectorAll('tbody tr')].find(tr=>tr.textContent.includes(x.f)&&tr.textContent.includes(x.t));if(r){r.classList.add('flash');setTimeout(()=>r.classList.remove('flash'),2400)}},350)};
+const srTrip=t=>{srAll();S.tripMode=t.flights?'all':'road';if(!t.flights){const d=[...document.querySelectorAll('#roadList details')].find(d=>d.dataset.k===t.start+t.title);if(d){d.open=true;d.closest('li').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});return}}
+  S.allTrips=true;OPEN_TRIPS.add(t.start+t.title);renderTrips(cur());const w=[...document.querySelectorAll('#trips .tripw')].find(w=>w.dataset.k===t.start+t.title);
+  if(w){w.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});w.classList.add('flash');setTimeout(()=>w.classList.remove('flash'),2400)}};
+const srPlace=c=>{srAll();const T=buildTrips(cur()).filter(t=>t.legs.some(x=>x.f===c||x.t===c));if(T.length)srTrip(T[0]);else toast('No trips through '+AP[c][0])};
+$('srQ').addEventListener('input',srDraw);
+$('srQ').addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();srMove(1)}else if(e.key==='ArrowUp'){e.preventDefault();srMove(-1)}else if(e.key==='Enter'){e.preventDefault();srPick(srSel)}});
+$('srL').addEventListener('click',e=>{const l=e.target.closest('li');if(l)srPick(+l.dataset.n)});
+srD.addEventListener('click',e=>{if(e.target===srD)srD.close()});
+$('kb').addEventListener('click',e=>{e.stopImmediatePropagation();openSearch()},true);
+document.addEventListener('keydown',e=>{const a=document.activeElement,typing=a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable);
+  if(((e.key==='/'&&!typing)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'))&&!srD.open&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();openSearch()}},true);
+window.__search={open:openSearch,idx:()=>SRI.length};
 
 const verifyRow=async x=>{const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:`${TAB}!A${x.row}:D${x.row}`},{cache:{refresh:true}}),p=r.payload,v=((p&&(p.values||(p.content&&p.content.values)))||[[]])[0]||[];
   const a=parseAp(v[2]),b=parseAp(v[3]);return pDate(v[0])===x.d&&a&&b&&a.c===x.f&&b.c===x.t};
