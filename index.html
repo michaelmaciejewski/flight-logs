@@ -545,6 +545,13 @@ dialog.story .nav{z-index:3}
 dialog.story .yb .wr.summary{pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.wr *,.wr{animation:none!important}.ringfill{stroke-dashoffset:calc(1 - var(--v))}.draw,.wr .wmap .arc{stroke-dashoffset:0}.wr .wmap .dot{opacity:1}.wr.intro .plane{offset-distance:60%}dialog.story::before,dialog.story::after{animation:none}}
 
+.paste{margin:4px 0 14px;border:1px dashed var(--stroke);border-radius:12px;padding:8px 12px;background:var(--track)}
+.paste summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:baseline;gap:8px}.paste summary::-webkit-details-marker{display:none}
+.paste summary::before{content:"📋"}.paste summary small{font-weight:400;color:var(--mute)}
+.paste textarea{width:100%;box-sizing:border-box;margin-top:8px;font:13px/1.45 ui-monospace,Menlo,monospace;border-radius:10px;border:1px solid var(--stroke);background:var(--glass);color:var(--ink);padding:8px 10px;resize:vertical}
+.pasteRow{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:6px}.pasteRow .ibtn{height:32px}
+.pasteDup{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--coral) 14%,transparent)}
+[hidden]{display:none!important}
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -720,6 +727,11 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <dialog id="dlg" class="glass" aria-labelledby="dlgH">
   <form id="fm" novalidate>
     <div class="dh" style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1"><h2 id="dlgH">Add a flight</h2><p class="sub2">Saved straight into your flight sheet, in date order.</p></div><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button class="ibtn" type="button" id="impB">Import Flighty delays</button><button class="ibtn" type="button" id="devB">Connect a device</button></span></div>
+    <details id="pasteBox" class="paste" open><summary>Paste from Flighty <small>fills the form for you</small></summary>
+      <textarea id="pasteT" rows="4" placeholder="Southwest 1325 on Oct 31, 2019&#10;↗ 7:52 PM MDT DEN (3m Early)&#10;↘ 12:22 AM EDT DTW (18m Early)&#10;Boeing 737-800 N8551Q" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <div class="pasteRow"><span id="pasteS" class="sub2" aria-live="polite"></span><button type="button" class="ibtn" id="pasteClr">Clear</button></div>
+      <div id="pasteDup" class="pasteDup" hidden><span></span><button type="button" class="ibtn add" id="pasteDupB">Update that flight instead</button></div>
+    </details>
     <div class="fg">
       <label>Date<input name="date" type="date" required></label>
       <label>Flight number<input name="fn" placeholder="UA1510" autocomplete="off" class="up"></label>
@@ -1157,7 +1169,7 @@ const upd=()=>{const f=code(F_('from').value),t=code(F_('to').value);
   let p='';if(known(f)&&known(t)&&f!==t)p=`${f} → ${t} · ${dist(km(f,t))}`;const dv=pDur(F_('dur').value);if(dv)p+=(p?' · ':'')+hm(dv);$('preview').textContent=p;
   $('fmErr').textContent=''};
 fm.addEventListener('input',e=>{if(e.target.name==='dur')e.target.dataset.touched='1';upd()});
-const openAdd=()=>{if(!window.claude&&!GS.key)return openCx();if(!isLive)return toast('Still loading the sheet…');fm.reset();delete F_('dur').dataset.touched;fm.dataset.mode='add';$('dlgH').textContent='Add a flight';$('delB').hidden=true;
+const openAdd=()=>{if(!window.claude&&!GS.key)return openCx();if(!isLive)return toast('Still loading the sheet…');fm.reset();$('pasteS').textContent='';$('pasteDup').hidden=true;delete F_('dur').dataset.touched;fm.dataset.mode='add';$('dlgH').textContent='Add a flight';$('delB').hidden=true;
   $('apList').innerHTML=Object.keys(RAW.ap).sort().map(c=>`<option value="${c}">${esc(AP[c]?AP[c][0]+' · '+AP[c][1]:RAW.ap[c])}</option>`).join('');
   $('acList').innerHTML=RAW.ac.map(a=>`<option value="${esc(a)}"></option>`).join('');
   const als=Object.keys(RAW.al).sort((a,b)=>AL[a]<AL[b]?-1:1);
@@ -1542,6 +1554,58 @@ const two=t=>t?t.split(':').map((v,i)=>i?v:v.padStart(2,'0')).join(':'):'';
 const openEdit=x=>{if(!window.claude&&!GS.key)return openCx();if(!isLive||!x.row)return toast('Editing needs the live sheet connection');openAdd();fm.dataset.mode='edit';fm.dataset.k=x.i;$('dlgH').textContent='Edit flight';$('save').textContent='Save changes';$('delB').hidden=false;
   const set=(n,v)=>{F_(n).value=v==null?'':v};set('date',x.d);set('fn',x.fn);set('from',x.f);set('to',x.t);set('dep',two(x.dep));set('arr',two(x.arr));set('dur',x.dur?Math.floor(x.dur/60)+':'+String(x.dur%60).padStart(2,'0'):'');F_('dur').dataset.touched='1';
   if(RAW.al[x.al])set('al',x.al);set('ac',x.acRaw||x.ac);set('reg',x.reg);set('seat',x.seat);set('st',x.st);set('cl',x.cl);set('rs',x.rs);set('note',x.note);set('adep',(x.aDep||'').replace(' ','T').slice(0,16));set('aarr',(x.aArr||'').replace(' ','T').slice(0,16));upd()};
+/* ================= paste from Flighty ================= */
+const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const p2=n=>String(n).padStart(2,'0');
+const hhmm=m=>p2(Math.floor(m/60))+':'+p2(m%60);
+const addDay=(d,k)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+k);return t.toISOString().slice(0,10)};
+const acNorm=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]/g,'');
+const parseFlighty=txt=>{const L=String(txt||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean),o={};
+  const h=L.map(l=>l.match(/^(.*?)\s+(?:([A-Z][A-Z0-9]|[0-9][A-Z])\s)?(\d{1,5})\s+on\s+([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2}),\s+(\d{4})/)).find(Boolean);
+  if(h){o.alName=h[1].trim();o.num=h[3];const mi=MON3.indexOf(h[4]);if(mi>=0)o.date=`${h[6]}-${p2(mi+1)}-${p2(h[5])}`}
+  const leg=ch=>{const l=L.find(x=>x.startsWith(ch));if(!l)return null;const m=l.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?\s*(?:[A-Z]{2,5}\s+)?([A-Z]{3})\b\s*(?:\((.*?)\))?/i);if(!m)return null;
+    let hr=+m[1];if(m[3])hr=hr%12+(/pm/i.test(m[3])?12:0);const act=hr*60+ +m[2],st=m[5]||'';let dl=0;
+    if(st&&!/on\s*time/i.test(st)){const hh=st.match(/(\d+)\s*h/),mm=st.match(/(\d+)\s*m(?!o)/);dl=(hh?+hh[1]*60:0)+(mm?+mm[1]:0);if(/early/i.test(st))dl=-dl}
+    return {code:m[4].toUpperCase(),act,dl,sch:((act-dl)%1440+1440)%1440,known:!!st}};
+  o.dep=leg('↗');o.arr=leg('↘');
+  const acL=L.find(l=>/\b(Boeing|Airbus|Embraer|Bombardier|CRJ|ATR|McDonnell|De\s?Havilland|Dash|Cessna|Canadair)\b/i.test(l)&&!/^↗|^↘/.test(l));
+  if(acL){const tm=acL.match(/\b(N[0-9][0-9A-Z]{0,4}|[A-Z]{1,2}-[A-Z0-9]{3,5})\b/);o.reg=tm?tm[1].toUpperCase():'';
+    o.acTxt=(tm?acL.slice(0,tm.index):acL.replace(/named.*$/i,'')).replace(/\s+/g,' ').trim();const nm=acL.match(/named\s+["“']?([^"”']+)["”']?/i);o.pname=nm?nm[1].trim():''}
+  const u=String(txt).match(/https:\/\/live\.flighty\.app\/\S+/);o.url=u?u[0]:'';
+  return o};
+const alFromName=n=>{if(!n)return '';const q=n.toLowerCase();const ks=Object.keys(RAW.al);
+  return ks.find(k=>(AL[k]||'').toLowerCase()===q)||ks.find(k=>(AL[k]||'').toLowerCase().startsWith(q))||ks.find(k=>q.startsWith((AL[k]||'').toLowerCase().split(' ')[0]))||''};
+const acFromTxt=t=>{if(!t)return '';const n=acNorm(t);const hit=RAW.ac.find(a=>acNorm(a)===n);if(hit)return hit;
+  return t.replace(/\b(max|neo|er|lr|xlr)\b/gi,w=>w.toUpperCase()).replace(/^airbus a/i,'Airbus A').replace(/^boeing/i,'Boeing').replace(/^embraer e/i,'Embraer E')};
+/* actual arrival date: first local date whose time lands after the actual departure */
+const arrDate=(o)=>{const f=o.dep.code,t=o.arr.code,d=o.date;
+  if(TZ[f]&&TZ[t]){try{const dep=toUTC(TZ[f],d,hhmm(o.dep.act));for(const k of [-1,0,1,2]){const dd=addDay(d,k),a=toUTC(TZ[t],dd,hhmm(o.arr.act));if(a>dep&&a-dep<20*3600e3)return dd}}catch(e){}}
+  return o.arr.act<o.dep.act-180?addDay(d,1):d};
+let PASTE=null;
+const fillFromPaste=o=>{const set=(n,v)=>{if(v!=null&&v!=='')F_(n).value=v};let n=0;const c=(k,v)=>{if(v!=null&&v!==''){set(k,v);n++}};
+  c('date',o.date);
+  const al=alFromName(o.alName);if(al){F_('al').value=al;n++}
+  if(o.num)c('fn',(al||'')+o.num);
+  if(o.dep){c('from',o.dep.code);c('dep',hhmm(o.dep.sch))}
+  if(o.arr){c('to',o.arr.code);c('arr',hhmm(o.arr.sch))}
+  if(o.dep&&o.dep.known&&o.date)c('adep',o.date+'T'+hhmm(o.dep.act));
+  if(o.dep&&o.arr&&o.arr.known&&o.date)c('aarr',arrDate(o)+'T'+hhmm(o.arr.act));
+  if(o.acTxt)c('ac',acFromTxt(o.acTxt));
+  if(o.reg)c('reg',o.reg);
+  if(o.pname&&!F_('note').value)c('note',`Plane named “${o.pname}”`);
+  delete F_('dur').dataset.touched;F_('dur').value='';upd();return n};
+const pasteStatus=m=>{$('pasteS').textContent=m};
+const onPaste=()=>{const t=$('pasteT').value;if(!t.trim()){pasteStatus('');return}const o=parseFlighty(t);
+  if(!o.date||!o.dep||!o.arr){pasteStatus('Couldn’t read that. Paste the whole Flighty share text, starting with the “… on Mon D, YYYY” line.');return}
+  PASTE=o;const n=fillFromPaste(o);
+  const fnv=F_('fn').value.trim().toUpperCase(),dup=fm.dataset.mode!=='edit'&&ALL.find(x=>x.d===o.date&&(x.fn===fnv||(x.f===o.dep.code&&x.t===o.arr.code)));
+  const lt=x=>x.dl>0?`${x.dl>=60?Math.floor(x.dl/60)+'h ':''}${x.dl%60}m late`:x.dl<0?`${-x.dl>=60?Math.floor(-x.dl/60)+'h ':''}${-x.dl%60}m early`:'on time';
+  pasteStatus(`Filled ${n} fields · left ${lt(o.dep)}, landed ${lt(o.arr)}${o.acTxt?'':' · no aircraft line, add it if Flighty shows one'}`);
+  $('pasteDup').hidden=!dup;if(dup){$('pasteDup').querySelector('span').textContent=`${dup.fn||'This flight'} on ${o.date} is already in your log.`;$('pasteDupB').onclick=()=>{const keep=PASTE;openEdit(dup);$('pasteT').value=t;$('pasteBox').open=true;fillFromPaste(keep);$('pasteDup').hidden=true;pasteStatus('Updating the logged flight with the pasted details. Check and save.')}}};
+{let tm=null;$('pasteT').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(onPaste,250)})}
+$('pasteClr').addEventListener('click',()=>{$('pasteT').value='';pasteStatus('');$('pasteDup').hidden=true;$('pasteT').focus()});
+window.__paste={parse:parseFlighty};
+
 const verifyRow=async x=>{const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:`${TAB}!A${x.row}:D${x.row}`},{cache:{refresh:true}}),p=r.payload,v=((p&&(p.values||(p.content&&p.content.values)))||[[]])[0]||[];
   const a=parseAp(v[2]),b=parseAp(v[3]);return pDate(v[0])===x.d&&a&&b&&a.c===x.f&&b.c===x.t};
 const cfm=$('cfm');let cfmGo=null;
