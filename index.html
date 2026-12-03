@@ -380,6 +380,11 @@ html.share .priv{display:none!important}
 .legs tr.imp td{color:var(--mute)}.legs i{font-style:normal;font-size:11px;color:var(--mute)}
 .legs tfoot td{font-weight:700;border-bottom:0}
 
+.roadmap svg.focus .dr{opacity:.12}.roadmap svg.focus .dr.on{opacity:1;stroke-width:3.4}
+.roadmap svg.focus .rp{opacity:.15}.roadmap svg.focus .rp.on{opacity:1}
+.roadmap .dr,.roadmap .rp{transition:opacity .3s}
+.roadmap .dr,.roadmap .st,.roadmap .rp circle{vector-effect:non-scaling-stroke}
+
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -1377,7 +1382,7 @@ const stayStates=T=>{const flown=new Set(),road=new Set();nightPlaces(T).forEach
 const drivesOf=L=>buildTrips(L).flatMap(t=>t.legs.filter(x=>x.ground));
 const roadMode=x=>x.mode==='Train'?'🚆':x.mode==='Bus'?'🚌':x.mode==='Ferry'?'⛴':'🚗';
 
-const renderRoad=L=>{const el=$('roadMap');if(!el)return;const T=buildTrips(L),D=T.flatMap(t=>t.legs.filter(x=>x.ground)),RT=T.filter(t=>!t.flights&&t.ground);
+const renderRoad=L=>{const el=$('roadMap');if(!el)return;const T=buildTrips(L),D=T.flatMap(t=>t.legs.filter(x=>x.ground)),RT=T.filter(t=>!t.flights&&t.ground),KEY=new Map();T.forEach(t=>t.legs.forEach(x=>{if(x.ground)KEY.set(x,t.start+t.title)}));
   const mi=D.reduce((s,x)=>s+(x.gkm||0),0),sts=new Set(D.flatMap(x=>[...driveStates(x.f,x.t)])),lg=D.slice().sort((a,b)=>(b.gkm||0)-(a.gkm||0))[0],est=D.some(x=>!routeOf(x.f,x.t)),SS=stayStates(T),ovn=[...SS.road].filter(s=>sts.has(s)).length;
   const tiles=[['Road trips',String(RT.length),`${fmt(RT.reduce((s,t)=>s+t.nights,0))} nights`],['Drives',String(D.length),`${D.filter(x=>x.implied).length} assumed`],
     ['Driven',`${est?'≈ ':''}${fmt(toU(mi))}`,U()+(est?' · some estimated':' by road')],['States',String(sts.size),`driven through · ${ovn} with a night`],
@@ -1387,23 +1392,36 @@ const renderRoad=L=>{const el=$('roadMap');if(!el)return;const T=buildTrips(L),D
   const P=c=>{const a=AP[c];return a&&a[4]==='United States'&&a[2]>24&&a[2]<50?ALB(a[3],a[2]):null};
   const pts={};D.forEach(x=>[x.f,x.t].forEach(c=>{const p=P(c);if(p)pts[c]=p}));
   const lines=D.map(x=>{const a=P(x.f),b=P(x.t);if(!a||!b)return '';const rt=routeOf(x.f,x.t);
-    if(rt)return `<path d="M${rt.pts.map(q=>ALB(q[0],q[1]).map(v=>v.toFixed(1)).join(',')).join(' L')}" class="dr real" data-tip="${roadMode(x)} ${esc(AP[x.f][0])} → ${esc(AP[x.t][0])} · ${dlabel(x.d)} · ${dist(x.gkm||0)} by road${x.implied?' · assumed':''}"/>`;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),bend=Math.min(40,len*.12);
+    if(rt)return `<path data-k="${esc(KEY.get(x)||'')}" d="M${rt.pts.map(q=>ALB(q[0],q[1]).map(v=>v.toFixed(1)).join(',')).join(' L')}" class="dr real" data-tip="${roadMode(x)} ${esc(AP[x.f][0])} → ${esc(AP[x.t][0])} · ${dlabel(x.d)} · ${dist(x.gkm||0)} by road${x.implied?' · assumed':''}"/>`;const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,len=Math.hypot(b[0]-a[0],b[1]-a[1]),bend=Math.min(40,len*.12);
     const nx=-(b[1]-a[1])/(len||1)*bend,ny=(b[0]-a[0])/(len||1)*bend;
-    return `<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${(mx+nx).toFixed(1)},${(my+ny).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}" class="dr${x.implied?' imp':''}" data-tip="${roadMode(x)} ${esc(AP[x.f][0])} → ${esc(AP[x.t][0])} · ${dlabel(x.d)} · ≈ ${dist(x.gkm||0)}${x.implied?' · assumed':''}"/>`}).join('');
-  const cnt={};D.forEach(x=>[x.f,x.t].forEach(c=>cnt[c]=(cnt[c]||0)+1));
+    return `<path data-k="${esc(KEY.get(x)||'')}" d="M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${(mx+nx).toFixed(1)},${(my+ny).toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}" class="dr${x.implied?' imp':''}" data-tip="${roadMode(x)} ${esc(AP[x.f][0])} → ${esc(AP[x.t][0])} · ${dlabel(x.d)} · ≈ ${dist(x.gkm||0)}${x.implied?' · assumed':''}"/>`}).join('');
+  const cnt={},PK={};D.forEach(x=>[x.f,x.t].forEach(c=>{cnt[c]=(cnt[c]||0)+1;(PK[c]=PK[c]||new Set()).add(KEY.get(x)||'')}));
+  const TB={};D.forEach(x=>{const k=KEY.get(x)||'',rt=routeOf(x.f,x.t),pp=(rt?rt.pts.map(q=>ALB(q[0],q[1])):[P(x.f),P(x.t)]).filter(Boolean);const b=TB[k]=TB[k]||[1e9,1e9,-1e9,-1e9];pp.forEach(p=>{b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])})});ROAD_BOX=TB;
   const boxes=[],ord=Object.entries(pts).sort((a,b)=>(cnt[b[0]]||0)-(cnt[a[0]]||0));
   const dots=ord.map(([c,p])=>{const nm=AP[c][0],w=nm.length*6.4+4,cand=[[p[0]+8,p[1]+4],[p[0]-8-w,p[1]+4],[p[0]-w/2,p[1]-10],[p[0]-w/2,p[1]+17]];
     const ok=cand.find(([x,y])=>!boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y-11<b[1]+2&&y+2>b[1]-11));if(ok)boxes.push([ok[0],ok[1],w]);
-    return `<g class="rp" data-tip="${esc(nm)}${AP[c][5]==='place'?'':' ('+c+')'}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${3+Math.min(4,cnt[c])}"/>${ok?`<text x="${ok[0].toFixed(1)}" y="${ok[1].toFixed(1)}">${esc(nm)}</text>`:''}</g>`}).join('');
+    return `<g class="rp" data-ks="${esc([...(PK[c]||[])].join('|'))}" data-tip=""${esc(nm)}${AP[c][5]==='place'?'':' ('+c+')'}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${3+Math.min(4,cnt[c])}" data-r="${3+Math.min(4,cnt[c])}"/>${ok?`<text x="${ok[0].toFixed(1)}" y="${ok[1].toFixed(1)}" data-x="${p[0].toFixed(1)}" data-y="${p[1].toFixed(1)}" data-dx="${(ok[0]-p[0]).toFixed(1)}" data-dy="${(ok[1]-p[1]).toFixed(1)}">${esc(nm)}</text>`:''}</g>`}).join('');
   const xs=Object.values(pts).map(p=>p[0]),ys=Object.values(pts).map(p=>p[1]);let x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-70,y1=Math.max(...ys)+70;
   if(x1-x0<420){const m=(x0+x1)/2;x0=m-210;x1=m+210}const ar=1.7;if((x1-x0)/(y1-y0)>ar){const m=(y0+y1)/2,hh=(x1-x0)/ar/2;y0=m-hh;y1=m+hh}else{const m=(x0+x1)/2,hw=(y1-y0)*ar/2;x0=m-hw;x1=m+hw}
+  ROAD_FULL=[x0,y0,x1-x0,y1-y0];
   el.innerHTML=`<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1-x0).toFixed(0)} ${(y1-y0).toFixed(0)}" role="img" aria-label="Map of your drives">${GEO.states.filter(s=>s.p!=='AK'&&s.p!=='HI').map(s=>`<path d="${s.d}" class="st${sts.has(s.p)?' dv':''}" data-tip="${esc(s.n)}${sts.has(s.p)?' · driven through':''}"/>`).join('')}<g>${lines}</g><g>${dots}</g></svg>`;
   $('roadList').innerHTML=RT.map(t=>{const G=t.legs.filter(x=>x.ground),est=G.some(x=>!routeOf(x.f,x.t)),tm=G.reduce((s,x)=>s+legMin(x),0);
     return `<li><details data-k="${esc(t.start+t.title)}"${OPEN_RT.has(t.start+t.title)?' open':''}><summary><b>${esc(t.title)}</b><span class="sub2">${dlabel(t.start)} · ${t.nights} night${t.nights===1?'':'s'} · ${est?'≈ ':''}${dist(t.gkm)} · ${est?'≈ ':''}${hmin(tm)} driving</span></summary>
       <table class="legs"><thead><tr><th>Day</th><th>Drive</th><th>Distance</th><th>Drive time</th></tr></thead><tbody>${G.map(x=>{const r=routeOf(x.f,x.t);return `<tr${x.implied?' class="imp"':''}><td>${MON[+x.d.slice(5,7)-1]} ${+x.d.slice(8)}</td><td>${roadMode(x)} ${esc(AP[x.f][0])} → ${esc(AP[x.t][0])}${x.implied?' <i>assumed</i>':''}</td><td>${r?'':'≈ '}${dist(x.gkm||0)}</td><td>${r?'':'≈ '}${hmin(legMin(x))}</td></tr>`}).join('')}</tbody>
       <tfoot><tr><td></td><td>Total</td><td>${est?'≈ ':''}${dist(t.gkm)}</td><td>${est?'≈ ':''}${hmin(tm)}</td></tr></tfoot></table></details></li>`}).join('')||'<li class="sub2">No drive-only trips in this view.</li>';
-  $('roadList').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{d.open?OPEN_RT.add(d.dataset.k):OPEN_RT.delete(d.dataset.k)}))};
-const OPEN_RT=new Set();
+  $('roadList').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){OPEN_RT.add(d.dataset.k);LAST_RT=d.dataset.k}else{OPEN_RT.delete(d.dataset.k);if(LAST_RT===d.dataset.k)LAST_RT=[...OPEN_RT].pop()||null}selRoad(LAST_RT)}));
+  selRoad(LAST_RT&&OPEN_RT.has(LAST_RT)?LAST_RT:null)};
+const OPEN_RT=new Set();let LAST_RT=null,ROAD_BOX={},ROAD_FULL=null;
+/* keep dots and labels the same size on screen while zoomed */
+const roadScale=(svg,z)=>{svg.querySelectorAll('.rp circle').forEach(c=>c.setAttribute('r',(c.dataset.r*z).toFixed(2)));
+  svg.querySelectorAll('.rp text').forEach(t=>{t.setAttribute('x',(+t.dataset.x+t.dataset.dx*z).toFixed(1));t.setAttribute('y',(+t.dataset.y+t.dataset.dy*z).toFixed(1));t.style.fontSize=(11*z).toFixed(2)+'px';t.style.strokeWidth=(3*z).toFixed(2)+'px'})};
+/* focus the road map on one trip: highlight its drives and zoom to them */
+const selRoad=k=>{const svg=$('roadMap')&&$('roadMap').querySelector('svg');if(!svg||!ROAD_FULL)return;const on=!!(k&&ROAD_BOX[k]);
+  svg.classList.toggle('focus',on);svg.querySelectorAll('.dr').forEach(p=>p.classList.toggle('on',on&&p.dataset.k===k));svg.querySelectorAll('.rp').forEach(g=>g.classList.toggle('on',on&&g.dataset.ks.split('|').includes(k)));
+  let vb=ROAD_FULL;if(on){const b=ROAD_BOX[k];let x0=b[0]-70,y0=b[1]-45,x1=b[2]+90,y1=b[3]+45;if(x1-x0<260){const m=(x0+x1)/2;x0=m-130;x1=m+130}const ar=ROAD_FULL[2]/ROAD_FULL[3];
+    if((x1-x0)/(y1-y0)>ar){const m=(y0+y1)/2,hh=(x1-x0)/ar/2;y0=m-hh;y1=m+hh}else{const m=(x0+x1)/2,hw=(y1-y0)*ar/2;x0=m-hw;x1=m+hw}vb=[x0,y0,x1-x0,y1-y0]}
+  const from=(svg.getAttribute('viewBox')||'').split(' ').map(Number),to=vb;if(reduce||from.length!==4){svg.setAttribute('viewBox',to.map(v=>v.toFixed(1)).join(' '));roadScale(svg,to[2]/ROAD_FULL[2]);return}
+  const t0=performance.now(),D=450;cancelAnimationFrame(svg._raf);const step=now=>{const u=Math.min(1,(now-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,cur=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute('viewBox',cur.map(v=>v.toFixed(1)).join(' '));roadScale(svg,cur[2]/ROAD_FULL[2]);if(u<1)svg._raf=requestAnimationFrame(step)};svg._raf=requestAnimationFrame(step)};
 
 /* ================= 3D globe (canvas, no libraries) ================= */
 const GL=(()=>{const cv=$('globe');if(!cv)return {set(){}};const g=cv.getContext('2d');
