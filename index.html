@@ -619,6 +619,35 @@ dialog.rp::backdrop{background:rgba(2,6,14,.7);backdrop-filter:blur(4px)}dialog.
 .rpCtl{display:flex;gap:8px}.rpB{width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;font:600 15px Geist,sans-serif;cursor:pointer;backdrop-filter:blur(8px)}
 .rpB.big{width:54px;background:linear-gradient(135deg,var(--coral),var(--coral2));border:0}.rpB:hover{background:rgba(255,255,255,.16)}.rpB.big:hover{filter:brightness(1.08)}
 @media(max-width:640px){dialog.rp{width:100vw;height:100dvh;border-radius:0}}
+.tabs{position:sticky;top:calc(var(--barH,60px) + 6px);z-index:40;display:flex;gap:2px;padding:5px;margin:2px 0 6px;border-radius:16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{position:relative;z-index:1;flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border:0;background:none;color:var(--mute);font:600 13.5px Geist,Inter,sans-serif;border-radius:11px;cursor:pointer;white-space:nowrap;transition:color .2s}
+.tabs button:hover{color:var(--ink)}.tabs button[aria-selected=true]{color:var(--ink)}.tabs button[aria-selected=true] svg{color:var(--coral)}
+.tabs button:focus-visible{outline:2px solid var(--coral);outline-offset:-2px}
+.tind{position:absolute;left:0;top:5px;bottom:5px;width:0;border-radius:11px;background:var(--track);box-shadow:inset 0 0 0 1px var(--stroke),0 2px 10px -4px rgba(0,0,0,.25);transition:transform .32s cubic-bezier(.3,1.25,.5,1),width .32s}
+body[data-tab=overview] main>[data-tab]:not([data-tab=overview]){display:none!important}
+body[data-tab=trips] main>[data-tab]:not([data-tab=trips]){display:none!important}
+body[data-tab=places] main>[data-tab]:not([data-tab=places]){display:none!important}
+body[data-tab=planes] main>[data-tab]:not([data-tab=planes]){display:none!important}
+body[data-tab=stats] main>[data-tab]:not([data-tab=stats]){display:none!important}
+body[data-tab=log] main>[data-tab]:not([data-tab=log]){display:none!important}
+.jump{display:none!important}
+body[data-tab]:not([data-tab=overview]) #s-overview{display:none}
+body[data-tab]:not([data-tab=overview]) .tabs{margin-top:14px}
+main>[data-tab]:first-of-type{margin-top:8px}
+@media(prefers-reduced-motion:no-preference){.tabIn{animation:tabIn .38s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(var(--ti,0)*45ms)}}
+@keyframes tabIn{from{opacity:0;transform:translateY(10px)}}
+.recent{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.recent button{width:100%;text-align:left;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:14px;border:1px solid var(--stroke);background:var(--track);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s}
+.recent button:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--coral) 45%,var(--stroke))}
+.recent b{font-size:14.5px}.recent small{color:var(--mute);font-size:12px}.recent .rr{font:500 11.5px 'Geist Mono',monospace;color:var(--mute);margin-top:4px}
+#s-recent header .ibtn{height:30px;font-size:12.5px}
+.achMore{display:flex;justify-content:center;margin-top:14px}
+@media(max-width:640px){.tabs{position:fixed;left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;z-index:70;border-radius:20px;padding:4px;overflow:visible;box-shadow:0 10px 30px -8px rgba(0,0,0,.45)}
+ .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;font-size:10px;padding:7px 0 6px;border-radius:15px}.tabs button svg{width:20px;height:20px}
+ .tind{top:4px;bottom:4px;border-radius:15px}
+ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ #toast{bottom:calc(96px + env(safe-area-inset-bottom))!important}}
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -698,7 +727,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     </div>
   </section>
 
-  <section id="s-map" data-nav="Route map" class="bento">
+  <nav class="tabs glass" id="tabs" role="tablist" aria-label="Dashboard pages"></nav>
+<section class="glass card" id="s-recent" data-nav="Latest trips" style="margin-top:14px"><header><h2>Latest trips</h2><button type="button" class="ibtn" id="recentAll">All trips →</button></header><ul class="recent" id="recentL"></ul></section>
+<section id="s-map" data-nav="Route map" class="bento">
     <div class="glass mapcard">
       <div id="map" role="img" aria-label="Map of every route flown"></div>
       <div class="mtop">
@@ -1173,7 +1204,7 @@ const renderNext=()=>{clearInterval(NEXT_T);const el=$('next');if(S.share){el.hi
 const ordinal=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 
 const render=()=>{stop();if(S.year!=='all'&&!YEARS.includes(S.year))S.year='all';if(S.al!=='all'&&!AL[S.al])S.al='all';
-  const L=cur();seq=L.slice().reverse();S.t=null;S.trip=null;S.tripKey=null;renderNext();renderChips();renderKPIs(L);drawFrame();renderCharts(L);renderRecs(L);renderInsights(L);renderQuality();renderLog(L);renderExtras(L);renderAch();syncURL();
+  const L=cur();seq=L.slice().reverse();S.t=null;S.trip=null;S.tripKey=null;renderNext();renderChips();renderKPIs(L);drawFrame();renderCharts(L);renderRecs(L);renderInsights(L);renderQuality();renderLog(L);renderExtras(L);renderAch();renderRecent();syncURL();
   $('build').textContent=`${ALL.length} flights · ${YEARS[0]}–${YEARS[YEARS.length-1]}`};
 
 /* ---------- live sync with the Google Sheet ---------- */
@@ -1242,7 +1273,7 @@ const watch=()=>{const h=k=>ev=>{if(ev.type==='data'){const p=ev.result.payload,
     live[k]=vals;live.at=ev.result.cache?ev.result.cache.storedAt:Date.now();apply()}else onErr(ev.error)};
   mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:TAB+'!A:Z'},h('v'),{refetchInterval:60000});
   mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Coords!A:C'},h('c'),{refetchInterval:300000});
-  mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Ground!A:S'},ev=>{if(ev.type!=='data')return;const p=ev.result.payload,v=p&&(p.values||(p.content&&p.content.values));if(Array.isArray(v)){live.g=v;setGround(v);setStories(v);if(ALL.length){renderTrips(cur());renderExtras(cur());renderAch();if($('stamps')){$('stamps').querySelectorAll('.land').forEach(e=>e.remove());$('stamps').insertAdjacentHTML('beforeend',landStamps(cur()))}}}},{refetchInterval:300000})};
+  mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Ground!A:S'},ev=>{if(ev.type!=='data')return;const p=ev.result.payload,v=p&&(p.values||(p.content&&p.content.values));if(Array.isArray(v)){live.g=v;setGround(v);setStories(v);if(ALL.length){renderTrips(cur());renderExtras(cur());renderAch();renderRecent();if($('stamps')){$('stamps').querySelectorAll('.land').forEach(e=>e.remove());$('stamps').insertAdjacentHTML('beforeend',landStamps(cur()))}}}},{refetchInterval:300000})};
 $('sync').addEventListener('click',async()=>{window.__syncTap=Date.now();if(!mcp)return openCx();const st=$('sync').dataset.state;setSync('busy','Syncing…','Reading the flight sheet');
   try{if(st==='off'){const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:TAB+'!A:Z'});const p=r.payload;live.v=p&&(p.values||(p.content&&p.content.values));
       const r2=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Coords!A:C'});const p2=r2.payload;live.c=p2&&(p2.values||(p2.content&&p2.content.values));live.at=Date.now();apply();watch()}
@@ -1438,7 +1469,7 @@ const renderTrips=L=>{const CI=connInfo(L);let RN=false;const plab2=c=>RN&&AP[c]
     if(S.tripKey===key){S.tripKey=null;S.trip=null}else{S.tripKey=key;S.trip=t.legs.filter(x=>!x.ground);S.sel=null}
     const us=c=>AP[c][4]==='United States',all=t.legs.filter(x=>!x.ground).flatMap(x=>[x.f,x.t]),want=all.every(us)?'us':all.some(us)?'w':'eu';if(S.trip&&want!==view)setView(want);
     stop();S.t=null;drawFrame();if(S.trip){$('tkY').textContent=t.title;$('tkC').textContent=`${t.flights} flight${t.flights!==1?'s':''}${t.ground?' + '+t.ground+' '+t.legs.find(x=>x.ground).mode.toLowerCase():''} · ${dist(t.km)}`}
-    $('trips').querySelectorAll('.trip').forEach(x=>x.classList.toggle('on',x===b&&!!S.trip));if(S.trip)document.querySelector('.mapcard').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}));
+    $('trips').querySelectorAll('.trip').forEach(x=>x.classList.toggle('on',x===b&&!!S.trip));if(S.trip&&document.body.dataset.tab!=='trips')document.querySelector('.mapcard').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}));
 };
 const renderInsights=L=>{
   /* home bases band */
@@ -1837,13 +1868,13 @@ const achList=()=>{const F=FLOWN.slice().sort((a,b)=>a.d<b.d?-1:1),CI=connInfo(F
     ['border','🍁','Border run','Cross into another country by road',{v:Object.keys(AP).some(c=>AP[c][5]==='place'&&AP[c][4]!=='United States'&&GROUND.some(g=>g.t===c))?1:0,d:(GROUND.find(g=>AP[g.t]&&AP[g.t][5]==='place'&&AP[g.t][4]!=='United States')||{}).d||null},1]
   ];
   return A.map(([id,ic,t,d,r,tgt,fmtv])=>({id,ic,t,d,v:r.v,tgt,date:r.v>=tgt?(r.d||''):null,done:r.v>=tgt,p:Math.min(1,r.v/tgt),lab:fmtv?fmtv(r.v):`${fmt(Math.round(r.v))} / ${fmt(tgt)}`}))};
-let ACH_OBS=null;
+let ACH_OBS=null,ACH_ALL=false;
 const renderAch=()=>{const el=$('achGrid');if(!el||!ALL||!ALL.length)return;const A=achList(),done=A.filter(a=>a.done).sort((a,b)=>(b.date||'')<(a.date||'')?-1:1),todo=A.filter(a=>!a.done).sort((a,b)=>b.p-a.p);
   let seen=null;try{seen=JSON.parse(localStorage.getItem('fl_ach')||'null')}catch(e){}
   const ready=isLive&&!!live.g,fresh=ready&&seen?done.filter(a=>!seen.includes(a.id)):[];if(ready)try{localStorage.setItem('fl_ach',JSON.stringify(done.map(a=>a.id)))}catch(e){}
   $('achH').textContent=`Achievements · ${done.length} of ${A.length} unlocked`;
   const card=(a,k)=>`<div class="ach${a.done?' on':''}${fresh.includes(a)?' fresh':''}" style="--k:${k}" data-tip="${esc(a.d)}${a.done&&a.date?' · unlocked '+dlabel(a.date.slice(0,10)):''}"><span class="ai">${a.ic}</span><b>${esc(a.t)}</b><small>${a.done?(a.date?dlabel(a.date.slice(0,10)):'Unlocked'):esc(a.d)}</small>${a.done?'':`<span class="ap"><i style="width:${(a.p*100).toFixed(0)}%"></i></span><small class="al">${a.lab}</small>`}</div>`;
-  el.innerHTML=`<div class="achs">${done.map(card).join('')}</div>${todo.length?`<h3 class="h3" style="margin:18px 0 10px">Still to unlock <small>closest first</small></h3><div class="achs">${todo.map(card).join('')}</div>`:''}`;
+  const nx=todo.slice(0,ACH_ALL?99:2),dn=ACH_ALL?done:done.slice(0,6);el.innerHTML=`<div class="achs">${dn.map(card).join('')}${ACH_ALL?'':nx.map((a,i)=>card(a,dn.length+i)).join('')}</div>${ACH_ALL&&todo.length?`<h3 class="h3" style="margin:18px 0 10px">Still to unlock <small>closest first</small></h3><div class="achs">${todo.map(card).join('')}</div>`:''}<div class="achMore"><button type="button" class="ibtn" id="achAll">${ACH_ALL?'Show fewer':`See all ${A.length} · ${todo.length} still to unlock`}</button></div>`;$('achAll').onclick=()=>{ACH_ALL=!ACH_ALL;renderAch();if(!ACH_ALL)$('s-ach').scrollIntoView({block:'start'})};
   if(fresh.length){const f=fresh[0];setTimeout(()=>{const t=$('toast');t.innerHTML=`${f.ic} Achievement unlocked: <b>${esc(f.t)}</b>${fresh.length>1?` +${fresh.length-1} more`:''}`;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),5000)},800)}
   if(!reduce&&'IntersectionObserver' in window){if(ACH_OBS)ACH_OBS.disconnect();ACH_OBS=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ACH_OBS.unobserve(e.target)}}),{threshold:.2});el.querySelectorAll('.ach').forEach(x=>ACH_OBS.observe(x))}else el.querySelectorAll('.ach').forEach(x=>x.classList.add('in'))};
 
@@ -1981,6 +2012,40 @@ $('cxOff').addEventListener('click',()=>{GS.clear();toast('Disconnected on this 
 $('cxLink').addEventListener('click',async()=>{const l=setupLink();
   try{await navigator.clipboard.writeText(l);cxMsg('Link copied. Open it once on your other device — send it privately, it contains your token.')}catch(e){cxMsg(l)}});
 
+/* ================= tabs ================= */
+const TABS=[
+  ['overview','Overview','<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',['s-map','s-recent','s-otd','s-ach']],
+  ['trips','Trips','<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/>',['s-trips','s-road']],
+  ['places','Places','<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',['s-globe','s-landed','s-passport','s-airports']],
+  ['planes','Planes','<path d="M2.5 13.5 21 8.5l-2 4-8 2.2-2.5 5.3-2-.6.6-4.2-4.2 1.2z"/>',['s-airlines','s-collection','s-spot']],
+  ['stats','Stats','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',['s-distance','s-years','s-compare','s-ontime','s-milestones']],
+  ['log','Logbook','<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h4"/>',['s-quality','log']]];
+const TAB_OF={};TABS.forEach(([k,,,ids])=>ids.forEach(id=>TAB_OF[id]=k));
+(()=>{const main=document.querySelector('main'),nav=$('tabs');let after=nav;
+  TABS.forEach(([k,,,ids])=>ids.forEach(id=>{const el=$(id);if(!el)return;el.dataset.tab=k;after.after(el);after=el}));
+  nav.innerHTML=TABS.map(([k,l,ic],i)=>`<button type="button" role="tab" id="tab-${k}" data-t="${k}" aria-selected="false" aria-controls="main"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')+'<i class="tind" aria-hidden="true"></i>'})();
+const tabInd=()=>{const b=$('tabs').querySelector('[aria-selected=true]'),i=$('tabs').querySelector('.tind');if(b&&i){i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`}};
+const showTab=(k,o={})=>{if(!TABS.some(t=>t[0]===k))k='overview';const prev=document.body.dataset.tab;document.body.dataset.tab=k;
+  $('tabs').querySelectorAll('[role=tab]').forEach(b=>{const on=b.dataset.t===k;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});tabInd();
+  try{const u=new URL(location.href);k==='overview'?u.searchParams.delete('tab'):u.searchParams.set('tab',k);if(o.hashless!==false&&u.hash&&!u.hash.startsWith('#u='))u.hash='';history.replaceState(null,'',u.toString())}catch(e){}
+  if(prev!==k&&!o.noScroll){const top=$('tabs').getBoundingClientRect().top+scrollY-(innerWidth<=640?70:76);if(scrollY>top)scrollTo({top:Math.max(0,top),behavior:'auto'})}
+  if(prev!==k){requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));if(!reduce)document.querySelectorAll(`main>[data-tab="${k}"]`).forEach((s,i)=>{s.classList.remove('tabIn');void s.offsetWidth;s.style.setProperty('--ti',i);s.classList.add('tabIn')})}};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)showTab(b.dataset.t)});
+$('tabs').addEventListener('keydown',e=>{if(!/Arrow(Left|Right)|Home|End/.test(e.key))return;const bs=[...$('tabs').querySelectorAll('[role=tab]')],i=bs.findIndex(b=>b.dataset.t===document.body.dataset.tab);let n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:bs.length-1;n=(n+bs.length)%bs.length;showTab(bs[n].dataset.t);bs[n].focus();e.preventDefault()});
+document.addEventListener('keydown',e=>{const a=document.activeElement;if(e.metaKey||e.ctrlKey||e.altKey||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||document.querySelector('dialog[open]'))return;const n=+e.key;if(n>=1&&n<=TABS.length){showTab(TABS[n-1][0]);e.preventDefault()}});
+/* anything that scrolls to a section in another tab switches to it first */
+{const siv=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(...a){try{const s=this.closest&&this.closest('main>[data-tab]');if(s&&s.dataset.tab!==document.body.dataset.tab)showTab(s.dataset.tab,{noScroll:true})}catch(e){}return siv.apply(this,a)}}
+const tabFromURL=()=>{let k=null;try{k=new URLSearchParams(location.search).get('tab');const h=location.hash.slice(1);if(h&&!h.startsWith('u=')){const el=document.getElementById(h);const s=el&&el.closest('main>[data-tab]');if(s){k=s.dataset.tab;setTimeout(()=>el.scrollIntoView(),60)}}}catch(e){}showTab(k||'overview',{noScroll:true})};
+addEventListener('hashchange',tabFromURL);addEventListener('resize',()=>requestAnimationFrame(tabInd));
+/* overview: latest trips */
+const renderRecent=()=>{const el=$('recentL');if(!el)return;let T=[];try{T=buildTrips(cur()).filter(t=>t.end<=todayISO()).sort((a,b)=>a.start<b.start?1:-1).slice(0,4)}catch(e){}
+  $('s-recent').hidden=!T.length;
+  el.innerHTML=T.map(t=>{const codes=[t.legs[0].f,...t.legs.map(x=>x.t)].filter((c,i,a)=>c!==a[i-1]).map(c=>AP[c]&&AP[c][5]==='place'?AP[c][0]:c);
+    return `<li><button type="button" data-k="${esc(t.start+t.title)}"><b>${esc(t.title)}${STORIES[t.start]?' <i class="hasSty">📖</i>':''}</b><small>${dlabel(t.start)}${t.end!==t.start?' – '+dlabel(t.end):''} · ${t.nights} night${t.nights===1?'':'s'}${t.flights?'':' · road trip'}</small><span class="rr">${codes.slice(0,6).map(esc).join(' → ')}${codes.length>6?' …':''}</span></button></li>`}).join('')};
+$('recentL').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const t=buildTrips(cur()).find(t=>t.start+t.title===b.dataset.k);if(t)srTrip(t)});
+$('recentAll').addEventListener('click',()=>showTab('trips'));
+
+tabFromURL();
 /* ================= section jump menu ================= */
 (()=>{const secs=[...document.querySelectorAll('[data-nav]')],nm=$('navM'),nb=$('navB');let cur=0;
   const vis=()=>secs.filter(s=>s.offsetParent!==null&&!s.hidden);
