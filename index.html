@@ -385,6 +385,20 @@ html.share .priv{display:none!important}
 .roadmap .dr,.roadmap .rp{transition:opacity .3s}
 .roadmap .dr,.roadmap .st,.roadmap .rp circle{vector-effect:non-scaling-stroke}
 
+@media(max-width:980px){
+  .roadmap{position:sticky;top:calc(var(--barH,64px) + 8px);z-index:3;background:light-dark(rgba(244,247,251,.94),rgba(12,18,28,.94));border-radius:14px;border:1px solid var(--stroke);box-shadow:0 10px 24px -14px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+}
+@media(max-width:640px){
+  .rstats{gap:8px}.rstats .rs:last-child{grid-column:1/-1}.rs{padding:10px 12px}
+  .legs thead{display:none}
+  .legs tbody tr,.legs tfoot tr{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--stroke)}
+  .legs td{border:0;padding:0}
+  .legs td:nth-child(1){grid-area:1/1}.legs td:nth-child(3){grid-area:1/2;text-align:right}.legs td:nth-child(4){grid-area:1/3;text-align:right}
+  .legs td:nth-child(2){grid-area:2/1/3/4;font-size:13.5px}
+  .legs tfoot td:nth-child(1){display:none}.legs tfoot td:nth-child(2){grid-area:1/1}
+  .rlist details summary{gap:4px}
+}
+
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -1366,7 +1380,7 @@ const RCACHE={};
 const routeOf=(f,t)=>{const k=f+'>'+t;if(k in RCACHE)return RCACHE[k];let r=ROUTES[k],rev=false;if(!r&&ROUTES[t+'>'+f]){r=ROUTES[t+'>'+f];rev=true}
   if(!r)return RCACHE[k]=null;const p=decPath(r[1]);return RCACHE[k]={km:r[0],min:r[2]||Math.round(r[0]/100*60),pts:rev?p.reverse():p}};
 const legMin=x=>{const r=routeOf(x.f,x.t);return r?r.min:Math.round((x.gkm||roadKm(x.f,x.t))/95*60)};
-const hmin=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0')+' min':''}`;
+const hmin=m=>m<60?`${m}m`:`${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`;
 const roadKm=(f,t)=>{const r=routeOf(f,t);return r?r.km:km(f,t)*1.25};
 const stAt=(lo,la)=>{for(const s of ST_RINGS)if(s.r.some(r=>inRing(lo,la,r)))return s.p;return null};
 const placeState=c=>AP[c]&&AP[c][4]==='United States'?(stAt(AP[c][3],AP[c][2])||stateOf(c)):null;
@@ -1402,26 +1416,26 @@ const renderRoad=L=>{const el=$('roadMap');if(!el)return;const T=buildTrips(L),D
     const ok=cand.find(([x,y])=>!boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y-11<b[1]+2&&y+2>b[1]-11));if(ok)boxes.push([ok[0],ok[1],w]);
     return `<g class="rp" data-ks="${esc([...(PK[c]||[])].join('|'))}" data-tip=""${esc(nm)}${AP[c][5]==='place'?'':' ('+c+')'}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${3+Math.min(4,cnt[c])}" data-r="${3+Math.min(4,cnt[c])}"/>${ok?`<text x="${ok[0].toFixed(1)}" y="${ok[1].toFixed(1)}" data-x="${p[0].toFixed(1)}" data-y="${p[1].toFixed(1)}" data-dx="${(ok[0]-p[0]).toFixed(1)}" data-dy="${(ok[1]-p[1]).toFixed(1)}">${esc(nm)}</text>`:''}</g>`}).join('');
   const xs=Object.values(pts).map(p=>p[0]),ys=Object.values(pts).map(p=>p[1]);let x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-70,y1=Math.max(...ys)+70;
-  if(x1-x0<420){const m=(x0+x1)/2;x0=m-210;x1=m+210}const ar=1.7;if((x1-x0)/(y1-y0)>ar){const m=(y0+y1)/2,hh=(x1-x0)/ar/2;y0=m-hh;y1=m+hh}else{const m=(x0+x1)/2,hw=(y1-y0)*ar/2;x0=m-hw;x1=m+hw}
+  if(x1-x0<420){const m=(x0+x1)/2;x0=m-210;x1=m+210}const ar=el.clientWidth&&el.clientWidth<600?1.2:1.7;if((x1-x0)/(y1-y0)>ar){const m=(y0+y1)/2,hh=(x1-x0)/ar/2;y0=m-hh;y1=m+hh}else{const m=(x0+x1)/2,hw=(y1-y0)*ar/2;x0=m-hw;x1=m+hw}
   ROAD_FULL=[x0,y0,x1-x0,y1-y0];
   el.innerHTML=`<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1-x0).toFixed(0)} ${(y1-y0).toFixed(0)}" role="img" aria-label="Map of your drives">${GEO.states.filter(s=>s.p!=='AK'&&s.p!=='HI').map(s=>`<path d="${s.d}" class="st${sts.has(s.p)?' dv':''}" data-tip="${esc(s.n)}${sts.has(s.p)?' · driven through':''}"/>`).join('')}<g>${lines}</g><g>${dots}</g></svg>`;
   $('roadList').innerHTML=RT.map(t=>{const G=t.legs.filter(x=>x.ground),est=G.some(x=>!routeOf(x.f,x.t)),tm=G.reduce((s,x)=>s+legMin(x),0);
     return `<li><details data-k="${esc(t.start+t.title)}"${OPEN_RT.has(t.start+t.title)?' open':''}><summary><b>${esc(t.title)}</b><span class="sub2">${dlabel(t.start)} · ${t.nights} night${t.nights===1?'':'s'} · ${est?'≈ ':''}${dist(t.gkm)} · ${est?'≈ ':''}${hmin(tm)} driving</span></summary>
       <table class="legs"><thead><tr><th>Day</th><th>Drive</th><th>Distance</th><th>Drive time</th></tr></thead><tbody>${G.map(x=>{const r=routeOf(x.f,x.t);return `<tr${x.implied?' class="imp"':''}><td>${MON[+x.d.slice(5,7)-1]} ${+x.d.slice(8)}</td><td>${roadMode(x)} ${esc(AP[x.f][0])} → ${esc(AP[x.t][0])}${x.implied?' <i>assumed</i>':''}</td><td>${r?'':'≈ '}${dist(x.gkm||0)}</td><td>${r?'':'≈ '}${hmin(legMin(x))}</td></tr>`}).join('')}</tbody>
       <tfoot><tr><td></td><td>Total</td><td>${est?'≈ ':''}${dist(t.gkm)}</td><td>${est?'≈ ':''}${hmin(tm)}</td></tr></tfoot></table></details></li>`}).join('')||'<li class="sub2">No drive-only trips in this view.</li>';
-  $('roadList').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){OPEN_RT.add(d.dataset.k);LAST_RT=d.dataset.k}else{OPEN_RT.delete(d.dataset.k);if(LAST_RT===d.dataset.k)LAST_RT=[...OPEN_RT].pop()||null}selRoad(LAST_RT)}));
+  $('roadList').querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open){OPEN_RT.add(d.dataset.k);LAST_RT=d.dataset.k;if(innerWidth<980&&!d._quiet){const m=$('roadMap'),r=m.getBoundingClientRect(),top=(document.querySelector('.bar')||{getBoundingClientRect:()=>({bottom:0})}).getBoundingClientRect().bottom;if(r.top<top||r.bottom>innerHeight*.6)scrollTo({top:scrollY+r.top-top-12,behavior:reduce?'auto':'smooth'})}}else{OPEN_RT.delete(d.dataset.k);if(LAST_RT===d.dataset.k)LAST_RT=[...OPEN_RT].pop()||null}selRoad(LAST_RT)}));
   selRoad(LAST_RT&&OPEN_RT.has(LAST_RT)?LAST_RT:null)};
 const OPEN_RT=new Set();let LAST_RT=null,ROAD_BOX={},ROAD_FULL=null;
 /* keep dots and labels the same size on screen while zoomed */
-const roadScale=(svg,z)=>{svg.querySelectorAll('.rp circle').forEach(c=>c.setAttribute('r',(c.dataset.r*z).toFixed(2)));
-  svg.querySelectorAll('.rp text').forEach(t=>{t.setAttribute('x',(+t.dataset.x+t.dataset.dx*z).toFixed(1));t.setAttribute('y',(+t.dataset.y+t.dataset.dy*z).toFixed(1));t.style.fontSize=(11*z).toFixed(2)+'px';t.style.strokeWidth=(3*z).toFixed(2)+'px'})};
+const roadScale=(svg,z)=>{svg.querySelectorAll('.rp circle').forEach(c=>c.setAttribute('r',(c.dataset.r*z*.9).toFixed(2)));
+  svg.querySelectorAll('.rp text').forEach(t=>{t.setAttribute('x',(+t.dataset.x+t.dataset.dx*z).toFixed(1));t.setAttribute('y',(+t.dataset.y+t.dataset.dy*z).toFixed(1));t.style.fontSize=(11.5*z).toFixed(2)+'px';t.style.strokeWidth=(3*z).toFixed(2)+'px'})};
 /* focus the road map on one trip: highlight its drives and zoom to them */
 const selRoad=k=>{const svg=$('roadMap')&&$('roadMap').querySelector('svg');if(!svg||!ROAD_FULL)return;const on=!!(k&&ROAD_BOX[k]);
   svg.classList.toggle('focus',on);svg.querySelectorAll('.dr').forEach(p=>p.classList.toggle('on',on&&p.dataset.k===k));svg.querySelectorAll('.rp').forEach(g=>g.classList.toggle('on',on&&g.dataset.ks.split('|').includes(k)));
   let vb=ROAD_FULL;if(on){const b=ROAD_BOX[k];let x0=b[0]-70,y0=b[1]-45,x1=b[2]+90,y1=b[3]+45;if(x1-x0<260){const m=(x0+x1)/2;x0=m-130;x1=m+130}const ar=ROAD_FULL[2]/ROAD_FULL[3];
     if((x1-x0)/(y1-y0)>ar){const m=(y0+y1)/2,hh=(x1-x0)/ar/2;y0=m-hh;y1=m+hh}else{const m=(x0+x1)/2,hw=(y1-y0)*ar/2;x0=m-hw;x1=m+hw}vb=[x0,y0,x1-x0,y1-y0]}
-  const from=(svg.getAttribute('viewBox')||'').split(' ').map(Number),to=vb;if(reduce||from.length!==4){svg.setAttribute('viewBox',to.map(v=>v.toFixed(1)).join(' '));roadScale(svg,to[2]/ROAD_FULL[2]);return}
-  const t0=performance.now(),D=450;cancelAnimationFrame(svg._raf);const step=now=>{const u=Math.min(1,(now-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,cur=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute('viewBox',cur.map(v=>v.toFixed(1)).join(' '));roadScale(svg,cur[2]/ROAD_FULL[2]);if(u<1)svg._raf=requestAnimationFrame(step)};svg._raf=requestAnimationFrame(step)};
+  const from=(svg.getAttribute('viewBox')||'').split(' ').map(Number),to=vb;if(reduce||from.length!==4){svg.setAttribute('viewBox',to.map(v=>v.toFixed(1)).join(' '));roadScale(svg,to[2]/(svg.clientWidth||ROAD_FULL[2]));return}
+  const t0=performance.now(),D=450;cancelAnimationFrame(svg._raf);const step=now=>{const u=Math.min(1,(now-t0)/D),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,cur=from.map((v,i)=>v+(to[i]-v)*e);svg.setAttribute('viewBox',cur.map(v=>v.toFixed(1)).join(' '));roadScale(svg,cur[2]/(svg.clientWidth||ROAD_FULL[2]));if(u<1)svg._raf=requestAnimationFrame(step)};svg._raf=requestAnimationFrame(step)};
 
 /* ================= 3D globe (canvas, no libraries) ================= */
 const GL=(()=>{const cv=$('globe');if(!cv)return {set(){}};const g=cv.getContext('2d');
@@ -1585,6 +1599,7 @@ $('impGo').addEventListener('click',async()=>{if(!impPlan.length||!mcp||!isLive)
 
 $('tripMore').addEventListener('click',()=>{S.allTrips=!S.allTrips;renderTrips(cur());$('tripMore').parentElement.classList.toggle('stick',!!S.allTrips);if(!S.allTrips)$('s-trips').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
 document.querySelector('.tseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tripMode=b.dataset.m;document.querySelectorAll('.tseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTrips(cur())});
+{const setBarH=()=>{const b=document.querySelector('.bar');if(b)document.documentElement.style.setProperty('--barH',b.getBoundingClientRect().height+'px')};setBarH();addEventListener('resize',setBarH)}
 readURL();$('units').textContent=U();
 /* ================= offline copy, saved snapshot, app install ================= */
 const useCopy=(v,c,at,label)=>{try{const D2=fromSheet(v,c);if(D2.f.length<10)return false;if(!isLive){RAW=D2.raw;load(D2);render();setSync('off',label+' · '+new Date(at).toLocaleDateString('en-US',{month:'short',day:'numeric'}),`Showing the copy from ${new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}. It refreshes when the sheet can be reached.`)}return true}catch(e){return false}};
