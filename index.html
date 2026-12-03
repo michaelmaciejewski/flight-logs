@@ -597,6 +597,16 @@ tr.flash{animation:none;background:color-mix(in srgb,var(--coral) 18%,transparen
  .ach.fresh.in .ai{animation:pop .9s cubic-bezier(.2,1.6,.4,1) .4s 1}.ach.fresh{box-shadow:0 0 0 2px var(--coral)}}
 @keyframes shine{to{transform:translateX(100%)}}@keyframes pop{0%{transform:scale(.3) rotate(-30deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
 @media(max-width:640px){.achs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sty{display:flex;gap:14px;align-items:flex-start;margin:2px 0 14px;padding:12px;border-radius:14px;background:var(--track)}
+.sty-ph{flex:none;display:block;max-width:46%;border-radius:10px;overflow:hidden;text-decoration:none}.sty-ph img{display:block;width:100%;max-height:260px;object-fit:cover}
+.sty-ph span{display:none}.sty-ph.nolink span{display:inline-flex;padding:8px 12px;border-radius:10px;background:var(--glass);color:var(--ink);font-size:13px}
+.sty-t{flex:1;min-width:0}.sty-t p{margin:0 0 8px;font-size:14.5px;line-height:1.55;white-space:normal}.sty-t .ibtn{height:30px;font-size:12px}
+.story0{margin:2px 0 12px}.story0 .ibtn{height:32px;font-size:13px}
+.sty-ed{display:grid;gap:10px;margin:2px 0 14px;padding:12px;border-radius:14px;background:var(--track)}.sty-ed label{display:grid;gap:4px;font-size:13px;font-weight:600}.sty-ed small{font-weight:400;color:var(--mute)}
+.sty-ed textarea,.sty-ed input{font:14px/1.45 Geist,sans-serif;border-radius:10px;border:1px solid var(--stroke);background:var(--glass);color:var(--ink);padding:8px 10px;width:100%;box-sizing:border-box}
+.sty-ed .btns{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}.sty-ed .sty-m{margin-right:auto}
+.hasSty{font-style:normal;font-size:.85em}
+@media(max-width:640px){.sty{flex-direction:column}.sty-ph{max-width:100%}}
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -1216,7 +1226,7 @@ const watch=()=>{const h=k=>ev=>{if(ev.type==='data'){const p=ev.result.payload,
     live[k]=vals;live.at=ev.result.cache?ev.result.cache.storedAt:Date.now();apply()}else onErr(ev.error)};
   mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:TAB+'!A:Z'},h('v'),{refetchInterval:60000});
   mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Coords!A:C'},h('c'),{refetchInterval:300000});
-  mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Ground!A:O'},ev=>{if(ev.type!=='data')return;const p=ev.result.payload,v=p&&(p.values||(p.content&&p.content.values));if(Array.isArray(v)){live.g=v;setGround(v);if(ALL.length){renderTrips(cur());renderExtras(cur());renderAch();if($('stamps')){$('stamps').querySelectorAll('.land').forEach(e=>e.remove());$('stamps').insertAdjacentHTML('beforeend',landStamps(cur()))}}}},{refetchInterval:300000})};
+  mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Ground!A:S'},ev=>{if(ev.type!=='data')return;const p=ev.result.payload,v=p&&(p.values||(p.content&&p.content.values));if(Array.isArray(v)){live.g=v;setGround(v);setStories(v);if(ALL.length){renderTrips(cur());renderExtras(cur());renderAch();if($('stamps')){$('stamps').querySelectorAll('.land').forEach(e=>e.remove());$('stamps').insertAdjacentHTML('beforeend',landStamps(cur()))}}}},{refetchInterval:300000})};
 $('sync').addEventListener('click',async()=>{window.__syncTap=Date.now();if(!mcp)return openCx();const st=$('sync').dataset.state;setSync('busy','Syncing…','Reading the flight sheet');
   try{if(st==='off'){const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:TAB+'!A:Z'});const p=r.payload;live.v=p&&(p.values||(p.content&&p.content.values));
       const r2=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Coords!A:C'});const p2=r2.payload;live.c=p2&&(p2.values||(p2.content&&p2.content.values));live.at=Date.now();apply();watch()}
@@ -1402,11 +1412,11 @@ const renderTrips=L=>{const CI=connInfo(L);let RN=false;const plab2=c=>RN&&AP[c]
   let lastY=null;const yc=count(T,t=>t.start.slice(0,4));
   $('trips').innerHTML=shown.map((t,i)=>{const yh=S.allTrips&&t.start.slice(0,4)!==lastY?(lastY=t.start.slice(0,4),`<h3 class="tyear">${lastY}<small>${(yc.find(c=>c[0]===lastY)||[0,0])[1]} trips</small></h3>`):'';const share=S.share;const dates=share?`${MON[+t.start.slice(5,7)-1]} ${t.start.slice(0,4)}`:`${dlabel(t.start).replace(/, \d{4}$/,'')}${t.end!==t.start?' – '+dlabel(t.end):', '+t.start.slice(0,4)}`;
     const route=[t.legs[0].f,...t.legs.map(x=>x.t)].join(' → ');
-    const tk=t.start+t.title,op=OPEN_TRIPS.has(tk);return yh+`<div class="tripw${op?' open':''}" data-k="${esc(tk)}"><button type="button" class="trip glass${S.tripKey===t.start+route?' on':''}" data-i="${i}"><span class="tt">${esc(t.title)}</span><span class="td">${dates}</span><span class="tr mono">${(RN=!t.flights,'')}${t.legs.map((x,k)=>(k?(t.legs[k-1].t!==x.f?` · ${plab2(x.f)}`:''):plab2(x.f))+`<span class="${x.ground?(x.implied?'gnd imp':'gnd'):'arw'}"${x.ground?` data-tip="${esc(x.mode)}${x.note?' · '+esc(x.note):''}"`:''}>${x.ground?(x.mode==='Train'?' 🚆 ':x.mode==='Bus'?' 🚌 ':x.mode==='Ferry'?' ⛴ ':' 🚗 '):' → '}</span>`+(k<t.legs.length-1&&!x.ground&&CI.conn.has(x)?`<span class="via" data-tip="Connection in ${esc(city(x.t))}">${x.t}</span>`:plab2(x.t))).join('')}</span><span class="tm"><span>${t.flights?`${t.flights} flight${t.flights!==1?'s':''}`:''}${t.ground?`${t.flights?' · ':''}${t.ground} ${t.legs.find(x=>x.ground).mode.toLowerCase()}${t.ground>1?'s':''}`:''}${(()=>{const n=t.legs.filter((x,k)=>!x.ground&&k<t.legs.length-1&&CI.conn.has(x)).length;return n?` · ${n} connection${n>1?'s':''}`:''})()}</span><span>${t.nights?t.nights+' night'+(t.nights>1?'s':''):'same day'}</span><span>${t.flights?dist(t.km):''}${t.gkm?`${t.flights?' + ':''}${t.legs.some(x=>x.ground&&!routeOf(x.f,x.t))?'≈ ':''}${dist(t.gkm)} driven`:''}</span></span>${!share&&t.notes.length?`<span class="tn">“${esc(t.notes[0])}”</span>`:''}</button><button type="button" class="tx" data-i="${i}" aria-expanded="${op}" aria-label="${op?'Hide':'Show'} trip details"><span>${op?'Hide':'Details'}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="tdet">${op?tripDetail(t):''}</div></div>`}).join('')||'<p class="sub2">No trips for this filter.</p>';
+    const tk=t.start+t.title,op=OPEN_TRIPS.has(tk);return yh+`<div class="tripw${op?' open':''}" data-k="${esc(tk)}"><button type="button" class="trip glass${S.tripKey===t.start+route?' on':''}" data-i="${i}"><span class="tt">${esc(t.title)}${STORIES[t.start]?' <i class="hasSty" aria-label="has a story">📖</i>':''}</span><span class="td">${dates}</span><span class="tr mono">${(RN=!t.flights,'')}${t.legs.map((x,k)=>(k?(t.legs[k-1].t!==x.f?` · ${plab2(x.f)}`:''):plab2(x.f))+`<span class="${x.ground?(x.implied?'gnd imp':'gnd'):'arw'}"${x.ground?` data-tip="${esc(x.mode)}${x.note?' · '+esc(x.note):''}"`:''}>${x.ground?(x.mode==='Train'?' 🚆 ':x.mode==='Bus'?' 🚌 ':x.mode==='Ferry'?' ⛴ ':' 🚗 '):' → '}</span>`+(k<t.legs.length-1&&!x.ground&&CI.conn.has(x)?`<span class="via" data-tip="Connection in ${esc(city(x.t))}">${x.t}</span>`:plab2(x.t))).join('')}</span><span class="tm"><span>${t.flights?`${t.flights} flight${t.flights!==1?'s':''}`:''}${t.ground?`${t.flights?' · ':''}${t.ground} ${t.legs.find(x=>x.ground).mode.toLowerCase()}${t.ground>1?'s':''}`:''}${(()=>{const n=t.legs.filter((x,k)=>!x.ground&&k<t.legs.length-1&&CI.conn.has(x)).length;return n?` · ${n} connection${n>1?'s':''}`:''})()}</span><span>${t.nights?t.nights+' night'+(t.nights>1?'s':''):'same day'}</span><span>${t.flights?dist(t.km):''}${t.gkm?`${t.flights?' + ':''}${t.legs.some(x=>x.ground&&!routeOf(x.f,x.t))?'≈ ':''}${dist(t.gkm)} driven`:''}</span></span>${!share&&t.notes.length?`<span class="tn">“${esc(t.notes[0])}”</span>`:''}</button><button type="button" class="tx" data-i="${i}" aria-expanded="${op}" aria-label="${op?'Hide':'Show'} trip details"><span>${op?'Hide':'Details'}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="tdet">${op?storyBlock(t)+tripDetail(t):''}</div></div>`}).join('')||'<p class="sub2">No trips for this filter.</p>';
   $('tripMore').hidden=T.length<=8;$('tripMore').textContent=S.allTrips?'Show fewer trips':`Show all ${T.length} trips`;$('tripMore').setAttribute('aria-expanded',!!S.allTrips);
   $('trips').querySelectorAll('.tx').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const w=b.closest('.tripw'),t=shown[+b.dataset.i],k=w.dataset.k,op=!w.classList.contains('open');
     op?OPEN_TRIPS.add(k):OPEN_TRIPS.delete(k);w.classList.toggle('open',op);b.setAttribute('aria-expanded',op);b.setAttribute('aria-label',(op?'Hide':'Show')+' trip details');b.querySelector('span').textContent=op?'Hide':'Details';
-    w.querySelector('.tdet').innerHTML=op?tripDetail(t):'';if(op)setTimeout(()=>{const r=w.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)w.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})},60)}));
+    w.querySelector('.tdet').innerHTML=op?storyBlock(t)+tripDetail(t):'';if(op)setTimeout(()=>{const r=w.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)w.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})},60)}));
   $('trips').querySelectorAll('.trip').forEach(b=>b.addEventListener('click',()=>{const t=shown[+b.dataset.i],key=t.start+[t.legs[0].f,...t.legs.map(x=>x.t)].join(' → ');
     if(!t.flights||(S.tripMode==='road')){const d=[...document.querySelectorAll('#roadList details')].find(d=>d.dataset.k===t.start+t.title);if(d){d.open=true;d.closest('li').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}return}
     if(S.tripKey===key){S.tripKey=null;S.trip=null}else{S.tripKey=key;S.trip=t.legs.filter(x=>!x.ground);S.sel=null}
@@ -1820,6 +1830,37 @@ const renderAch=()=>{const el=$('achGrid');if(!el||!ALL||!ALL.length)return;cons
   el.innerHTML=`<div class="achs">${done.map(card).join('')}</div>${todo.length?`<h3 class="h3" style="margin:18px 0 10px">Still to unlock <small>closest first</small></h3><div class="achs">${todo.map(card).join('')}</div>`:''}`;
   if(fresh.length){const f=fresh[0];setTimeout(()=>{const t=$('toast');t.innerHTML=`${f.ic} Achievement unlocked: <b>${esc(f.t)}</b>${fresh.length>1?` +${fresh.length-1} more`:''}`;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),5000)},800)}
   if(!reduce&&'IntersectionObserver' in window){if(ACH_OBS)ACH_OBS.disconnect();ACH_OBS=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ACH_OBS.unobserve(e.target)}}),{threshold:.2});el.querySelectorAll('.ach').forEach(x=>ACH_OBS.observe(x))}else el.querySelectorAll('.ach').forEach(x=>x.classList.add('in'))};
+
+/* ================= trip stories (kept in Ground!Q:S) ================= */
+var STORIES={};
+function setStories(v){STORIES={};(v||[]).forEach((r,i)=>{if(!i||!r)return;const k=String(r[16]||'').trim();if(/^\d{4}-\d\d-\d\d$/.test(k))STORIES[k]={text:String(r[17]||''),photo:String(r[18]||'').trim(),row:i+1}})}
+const storyKey=t=>t.start;
+const storyBlock=t=>{const s=STORIES[storyKey(t)],can=!!(window.claude||GS.key);
+  if(S.share&&!s)return '';
+  if(!s)return can?`<div class="story0"><button type="button" class="ibtn sty-add" data-k="${t.start}">✍️ Add a story or photo</button></div>`:'';
+  const ph=s.photo?`<a class="sty-ph" href="${esc(s.photo)}" target="_blank" rel="noopener"><img src="${esc(s.photo)}" alt="Photo from ${esc(t.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove();this.parentNode.classList.add('nolink')"><span>📷 Open photo</span></a>`:'';
+  return `<div class="sty">${ph}<div class="sty-t">${s.text?`<p>${esc(s.text).replace(/\n/g,'<br>')}</p>`:''}${can&&!S.share?`<button type="button" class="ibtn sty-add" data-k="${t.start}">Edit story</button>`:''}</div></div>`};
+const storyEditor=(w,k)=>{const s=STORIES[k]||{text:'',photo:''},box=w.querySelector('.tdet');
+  box.querySelector('.sty,.story0')?.remove();
+  box.insertAdjacentHTML('afterbegin',`<form class="sty-ed"><label>Story<textarea name="t" rows="4" placeholder="Best meal, who you went with, what you’d tell a friend…">${esc(s.text)}</textarea></label>
+    <label>Photo link <small>a direct image link shows inline; any other link (Google Photos, iCloud) shows as a button</small><input name="p" type="url" placeholder="https://…" value="${esc(s.photo)}"></label>
+    <div class="btns"><span class="sub2 sty-m" role="status"></span>${STORIES[k]?'<button type="button" class="ibtn danger sty-del">Remove</button>':''}<button type="button" class="ibtn sty-x">Cancel</button><button type="submit" class="ibtn add">Save story</button></div></form>`);
+  const f=box.querySelector('.sty-ed');f.t.focus();
+  f.querySelector('.sty-x').onclick=()=>renderTrips(cur());
+  const save=async(text,photo)=>{if(!mcp||!isLive){f.querySelector('.sty-m').textContent='Needs the live sheet connection';return}
+    if(!window.claude&&!GS.key)return openCx();
+    f.querySelectorAll('button').forEach(b=>b.disabled=true);f.querySelector('.sty-m').textContent='Saving…';
+    try{const g=live.g||[[]];let row=STORIES[k]&&STORIES[k].row;
+      if(!row){let i=1;while(i<g.length&&g[i]&&String(g[i][16]||'').trim())i++;row=i+1}
+      const data=[{range:`Ground!Q${row}:S${row}`,values:[[text||photo?k:'',text,photo]]}];
+      if(!g[0]||!g[0][16])data.push({range:'Ground!Q1:S1',values:[['Story: trip start','Story','Photo link']]});
+      if(mcp.multi)await mcp.multi(data);else for(const d of data)await mcp.callTool(SRV,'update_values',{spreadsheetId:SHEET,range:d.range,values:d.values});
+      const gg=(live.g=live.g||[[]]);while(gg.length<row)gg.push([]);const r=gg[row-1];while(r.length<19)r.push('');r[16]=text||photo?k:'';r[17]=text;r[18]=photo;if(!gg[0][16]){while(gg[0].length<19)gg[0].push('');gg[0][16]='Story: trip start';gg[0][17]='Story';gg[0][18]='Photo link'}
+      setStories(gg);toast(text||photo?'Story saved':'Story removed');renderTrips(cur());try{mcp.invalidate&&mcp.invalidate(SRV,'get_values')}catch(e){}}
+    catch(e){f.querySelectorAll('button').forEach(b=>b.disabled=false);f.querySelector('.sty-m').textContent=(e&&e.message)||'Couldn’t save'}};
+  f.addEventListener('submit',e=>{e.preventDefault();save(f.t.value.trim(),f.p.value.trim())});
+  const del=f.querySelector('.sty-del');if(del)del.onclick=()=>save('','')};
+$('trips').addEventListener('click',e=>{const b=e.target.closest('.sty-add');if(!b)return;e.stopPropagation();if(!window.claude&&!GS.key)return openCx();storyEditor(b.closest('.tripw'),b.dataset.k)});
 
 const verifyRow=async x=>{const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:`${TAB}!A${x.row}:D${x.row}`},{cache:{refresh:true}}),p=r.payload,v=((p&&(p.values||(p.content&&p.content.values)))||[[]])[0]||[];
   const a=parseAp(v[2]),b=parseAp(v[3]);return pDate(v[0])===x.d&&a&&b&&a.c===x.f&&b.c===x.t};
