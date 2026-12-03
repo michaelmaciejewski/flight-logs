@@ -792,7 +792,7 @@ let AP,AL,ALL,NEXT,FLOWN,YEARS,SPAN,RAW={ap:{},al:{},ac:[],ids:{ap:{},al:{},ac:{
 const rad=x=>x*Math.PI/180;
 const km=(a,b)=>{const A=AP[a],B=AP[b],dl=rad(B[2]-A[2]),dg=rad(B[3]-A[3]);const h=Math.sin(dl/2)**2+Math.cos(rad(A[2]))*Math.cos(rad(B[2]))*Math.sin(dg/2)**2;return 6371*2*Math.asin(Math.sqrt(h))};
 const todayISO=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
-const load=D=>{AP=D.ap;AL=D.al;Object.keys(AL).forEach(k=>{if(AL[k]==='Easyjet')AL[k]='easyJet'});
+const load=D=>{AP=D.ap;if(window.__PL)Object.keys(window.__PL).forEach(k=>{if(!AP[k])AP[k]=window.__PL[k]});AL=D.al;Object.keys(AL).forEach(k=>{if(AL[k]==='Easyjet')AL[k]='easyJet'});
   ALL=D.f.map(r=>({d:r[0],y:+r[0].slice(0,4),m:+r[0].slice(5,7),fn:r[1],f:r[2],t:r[3],dep:/^\d:\d\d$/.test(r[4]||'')?'0'+r[4]:r[4],arr:/^\d:\d\d$/.test(r[5]||'')?'0'+r[5]:r[5],dur:r[6],al:r[7],ac:r[8],reg:r[9],seat:r[10],st:r[11],cl:r[12],rs:r[13],note:r[14],flag:r[15]||'',row:r[16],aDep:nTS(r[17]),aArr:nTS(r[18]),acRaw:r[19]||''}));
   ALL.forEach((x,i)=>{x.km=km(x.f,x.t);x.i=i});
   const today=todayISO();
@@ -829,7 +829,7 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const dlabel=d=>{const [y,m,dd]=d.split('-');return MON[+m-1]+' '+(+dd)+', '+y};
 const ampm=t=>{if(!t)return '';const [h,m]=t.split(':');return ((+h)%12||12)+':'+m+(+h<12?' am':' pm')};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const city=c=>AP[c][0];
+const city=c=>AP[c]?AP[c][0]:c;
 const count=(arr,key)=>{const m=new Map();arr.forEach(x=>{const k=key(x);if(k!=null&&k!=='')m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1]||(a[0]>b[0]?1:-1))};
 const pairKey=x=>[x.f,x.t].sort().join('–');
 const byAl=()=>FLOWN.filter(x=>S.al==='all'||x.al===S.al);
@@ -1107,7 +1107,7 @@ const showQr=()=>{const go=()=>{try{const q=qrcode(0,'M');q.addData(setupLink())
 const openCx=()=>{const d=$('cx');$('cxU').value=GS.url;$('cxK').value=GS.key||'';$('cxCopy').hidden=!!API_URL;
   $('cxOn').hidden=!GS.key;$('cxSteps').hidden=!!GS.key||!!API_URL;$('cxH').textContent=GS.key?'Connect another device':API_URL?'Enter your PIN':'Connect your Google Sheet';$('cxUL').hidden=!!API_URL&&GS.url===API_URL;$('cxQr').hidden=true;if(GS.key)showQr();$('cxMsg').textContent=GS.key?'Connected on this device — you can add, edit and delete flights.':API_URL?'Enter your PIN once and this device stays connected.':'';setTimeout(()=>{if(!GS.key)$('cxK').focus()},50);if(d.showModal)d.showModal();else d.setAttribute('open','')};
 let mcp=null,live={v:null,c:null,at:0},isLive=false,copyAt=0,GROUND=[];
-let EXTRA_ST=[];const setGround=v=>{EXTRA_ST=(v||[]).slice(1).map(r=>String(r&&r[12]||'').trim().toUpperCase()).filter(s=>/^[A-Z]{2}$/.test(s)).map(s=>({s,how:'',note:''}));(v||[]).slice(1).forEach((r,i)=>{const e=EXTRA_ST.find(x=>x.s===String(r&&r[12]||'').trim().toUpperCase());if(e){e.how=r[13]||'';e.note=r[14]||''}});(v||[]).slice(1).forEach(r=>{const c=String(r&&r[6]||'').trim().toUpperCase(),la=parseFloat(r&&r[8]),lo=parseFloat(r&&r[9]);if(c&&isFinite(la)&&isFinite(lo)&&!AP[c])AP[c]=[String(r[7]||c),String(r[7]||c),la,lo,String(r[10]||'United States'),'place']});GROUND=(v||[]).slice(1).filter(r=>r&&/^\d{4}-\d\d-\d\d/.test(r[0]||'')&&r[1]&&r[2]).map(r=>({d:String(r[0]).slice(0,10),y:+String(r[0]).slice(0,4),f:String(r[1]).trim().toUpperCase(),t:String(r[2]).trim().toUpperCase(),mode:(r[3]||'Drive').trim(),note:r[4]||'',ground:true,dep:'',km:0,fn:''})).filter(g=>AP[g.f]&&AP[g.t]).map((g,i)=>({...g,gi:i,gkm:roadKm(g.f,g.t)}))};
+let EXTRA_ST=[];const setGround=v=>{EXTRA_ST=(v||[]).slice(1).map(r=>String(r&&r[12]||'').trim().toUpperCase()).filter(s=>/^[A-Z]{2}$/.test(s)).map(s=>({s,how:'',note:''}));(v||[]).slice(1).forEach((r,i)=>{const e=EXTRA_ST.find(x=>x.s===String(r&&r[12]||'').trim().toUpperCase());if(e){e.how=r[13]||'';e.note=r[14]||''}});(v||[]).slice(1).forEach(r=>{const c=String(r&&r[6]||'').trim().toUpperCase(),la=parseFloat(r&&r[8]),lo=parseFloat(r&&r[9]);if(c&&isFinite(la)&&isFinite(lo)){const pl=[String(r[7]||c),String(r[7]||c),la,lo,String(r[10]||'United States'),'place'];(window.__PL=window.__PL||{})[c]=pl;if(!AP[c])AP[c]=pl}});GROUND=(v||[]).slice(1).filter(r=>r&&/^\d{4}-\d\d-\d\d/.test(r[0]||'')&&r[1]&&r[2]).map(r=>({d:String(r[0]).slice(0,10),y:+String(r[0]).slice(0,4),f:String(r[1]).trim().toUpperCase(),t:String(r[2]).trim().toUpperCase(),mode:(r[3]||'Drive').trim(),note:r[4]||'',ground:true,dep:'',km:0,fn:''})).filter(g=>AP[g.f]&&AP[g.t]).map((g,i)=>({...g,gi:i,gkm:roadKm(g.f,g.t)}))};
 const setSync=(state,text,tipTxt)=>{if(state==='warn'&&window.__syncTap&&Date.now()-window.__syncTap<30000){window.__syncTap=0;const t=$('toast');t.textContent=tipTxt||text;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),9000)}const b=$('sync');b.dataset.state=state;$('syncT').textContent=text;b.dataset.tip=tipTxt||'';
   $('addB').disabled=false;$('addB').dataset.tip=GS.key?'':'Connect your sheet to add flights'};
 const tm=t=>new Date(t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
@@ -1685,7 +1685,7 @@ const renderRoad=L=>{const el=$('roadMap');if(!el)return;const T=buildTrips(L),D
   const cnt={},PK={};D.forEach(x=>[x.f,x.t].forEach(c=>{cnt[c]=(cnt[c]||0)+1;(PK[c]=PK[c]||new Set()).add(KEY.get(x)||'')}));
   const TB={};D.forEach(x=>{const k=KEY.get(x)||'',rt=routeOf(x.f,x.t),pp=(rt?rt.pts.map(q=>ALB(q[0],q[1])):[P(x.f),P(x.t)]).filter(Boolean);const b=TB[k]=TB[k]||[1e9,1e9,-1e9,-1e9];pp.forEach(p=>{b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])})});ROAD_BOX=TB;
   const boxes=[],ord=Object.entries(pts).sort((a,b)=>(cnt[b[0]]||0)-(cnt[a[0]]||0));
-  const dots=ord.map(([c,p])=>{const nm=AP[c][0],w=nm.length*6.4+4,cand=[[p[0]+8,p[1]+4],[p[0]-8-w,p[1]+4],[p[0]-w/2,p[1]-10],[p[0]-w/2,p[1]+17]];
+  const dots=ord.map(([c,p])=>{const nm=AP[c]?AP[c][0]:c,w=nm.length*6.4+4,cand=[[p[0]+8,p[1]+4],[p[0]-8-w,p[1]+4],[p[0]-w/2,p[1]-10],[p[0]-w/2,p[1]+17]];
     const ok=cand.find(([x,y])=>!boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y-11<b[1]+2&&y+2>b[1]-11));if(ok)boxes.push([ok[0],ok[1],w]);
     return `<g class="rp" data-ks="${esc([...(PK[c]||[])].join('|'))}" data-tip=""${esc(nm)}${AP[c][5]==='place'?'':' ('+c+')'}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${3+Math.min(4,cnt[c])}" data-r="${3+Math.min(4,cnt[c])}"/>${ok?`<text x="${ok[0].toFixed(1)}" y="${ok[1].toFixed(1)}" data-x="${p[0].toFixed(1)}" data-y="${p[1].toFixed(1)}" data-dx="${(ok[0]-p[0]).toFixed(1)}" data-dy="${(ok[1]-p[1]).toFixed(1)}">${esc(nm)}</text>`:''}</g>`}).join('');
   const xs=Object.values(pts).map(p=>p[0]),ys=Object.values(pts).map(p=>p[1]);let x0=Math.min(...xs)-110,x1=Math.max(...xs)+110,y0=Math.min(...ys)-70,y1=Math.max(...ys)+70;
