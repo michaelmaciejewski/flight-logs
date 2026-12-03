@@ -793,7 +793,7 @@ const rad=x=>x*Math.PI/180;
 const km=(a,b)=>{const A=AP[a],B=AP[b],dl=rad(B[2]-A[2]),dg=rad(B[3]-A[3]);const h=Math.sin(dl/2)**2+Math.cos(rad(A[2]))*Math.cos(rad(B[2]))*Math.sin(dg/2)**2;return 6371*2*Math.asin(Math.sqrt(h))};
 const todayISO=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')};
 const load=D=>{AP=D.ap;AL=D.al;Object.keys(AL).forEach(k=>{if(AL[k]==='Easyjet')AL[k]='easyJet'});
-  ALL=D.f.map(r=>({d:r[0],y:+r[0].slice(0,4),m:+r[0].slice(5,7),fn:r[1],f:r[2],t:r[3],dep:/^\d:\d\d$/.test(r[4]||'')?'0'+r[4]:r[4],arr:/^\d:\d\d$/.test(r[5]||'')?'0'+r[5]:r[5],dur:r[6],al:r[7],ac:r[8],reg:r[9],seat:r[10],st:r[11],cl:r[12],rs:r[13],note:r[14],flag:r[15]||'',row:r[16],aDep:r[17]||'',aArr:r[18]||'',acRaw:r[19]||''}));
+  ALL=D.f.map(r=>({d:r[0],y:+r[0].slice(0,4),m:+r[0].slice(5,7),fn:r[1],f:r[2],t:r[3],dep:/^\d:\d\d$/.test(r[4]||'')?'0'+r[4]:r[4],arr:/^\d:\d\d$/.test(r[5]||'')?'0'+r[5]:r[5],dur:r[6],al:r[7],ac:r[8],reg:r[9],seat:r[10],st:r[11],cl:r[12],rs:r[13],note:r[14],flag:r[15]||'',row:r[16],aDep:nTS(r[17]),aArr:nTS(r[18]),acRaw:r[19]||''}));
   ALL.forEach((x,i)=>{x.km=km(x.f,x.t);x.i=i});
   const today=todayISO();
   NEXT=ALL.filter(x=>x.d>today).sort((a,b)=>a.d<b.d?-1:1)[0];
@@ -1598,6 +1598,7 @@ $('cxLink').addEventListener('click',async()=>{const l=setupLink();
 const CONN_H=12;
 const dtMin=(d,t)=>Date.parse(d+'T'+(t||'12:00')+':00Z')/6e4;
 const arrMin=x=>{if(x.aArr)return Date.parse(x.aArr.replace(' ','T')+':00Z')/6e4;let a=dtMin(x.d,x.arr||x.dep);if(x.arr&&x.dep&&dtMin(x.d,x.arr)<dtMin(x.d,x.dep)-180)a+=1440;return a};
+function nTS(v){v=String(v||'').trim();if(!v)return '';let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})/)||null,y,mo,d,h,mi;if(m)[,y,mo,d,h,mi]=m;else{m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})/);if(!m)return '';[,mo,d,y,h,mi]=m}const p=n=>String(n).padStart(2,'0');return `${y}-${p(mo)}-${p(d)} ${p(h)}:${mi}`}
 const aDay=x=>x.ground?x.d:new Date(arrMin(x)*6e4).toISOString().slice(0,10);
 const depMin=x=>x.aDep?Date.parse(x.aDep.replace(' ','T')+':00Z')/6e4:dtMin(x.d,x.dep);
 const connInfo=L=>{const asc=L.slice().sort((a,b)=>depMin(a)-depMin(b)),conn=new Set(),stayed=new Set(),seen=new Set();
