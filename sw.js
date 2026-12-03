@@ -1,5 +1,5 @@
 /* Flight Log service worker: works offline, always tries the network first for the page and data. */
-const CACHE = 'flight-log-v1';
+const CACHE = 'flight-log-v2';
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,8 @@ self.addEventListener('activate', e => {
 const networkFirst = async req => {
   const c = await caches.open(CACHE);
   try {
-    const res = await fetch(req);
+    // no-cache: always check with GitHub for a newer page instead of reusing the browser's 10-minute copy
+    const res = await fetch(req, { cache: 'no-cache' });
     if (res && res.ok) c.put(req, res.clone());
     return res;
   } catch (e) {
