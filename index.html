@@ -570,6 +570,18 @@ dialog.srch[open]{display:flex}dialog.srch::backdrop{background:rgba(5,10,18,.45
 @keyframes flashb{0%,60%{box-shadow:0 0 0 3px var(--coral)}100%{box-shadow:0 0 0 0 transparent}}.flash{animation:flashb 2.2s ease-out;border-radius:12px}
 tr.flash{animation:none;background:color-mix(in srgb,var(--coral) 18%,transparent)}
 @media(max-width:640px){dialog.srch{top:0;width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0}}
+.hlg{margin:10px 2px 0;font-size:12.5px;line-height:1.6}.hsw{width:11px;height:11px;border-radius:3px;display:inline-block;vertical-align:-1px;margin-right:4px;background:var(--coral);box-shadow:0 0 0 2px color-mix(in srgb,var(--coral) 45%,transparent)}
+.stamp.land svg{filter:none}.stamp.land em{font-style:normal;font-size:11px}.stamp.land .tz{white-space:nowrap;bottom:-4px}
+.dd{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:20px;padding-top:18px;border-top:1px solid var(--stroke)}
+.ybar{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:6px}.ybar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.ybar i{width:100%;max-width:26px;border-radius:5px 5px 2px 2px;display:block}.ybar i.good{background:var(--good)}.ybar i.mid{background:#f5b041}.ybar i.bad{background:var(--bad)}.ybar span{font-size:11px;color:var(--mute)}
+.spot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+.rep{list-style:none;margin:0;padding:0;display:grid;gap:8px}.rep li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--track)}
+.rep li span{display:flex;flex-direction:column;min-width:0}.rep small{color:var(--mute);font-size:12px}.rep em{font-style:normal;font-weight:700;color:var(--coral)}
+.mk{display:flex;gap:3px;margin:14px 0 8px;border-radius:9px;overflow:hidden;font:600 11.5px Geist,sans-serif}.mk span{padding:6px 8px;white-space:nowrap;overflow:hidden;color:#fff}
+.mk-Boeing{background:var(--blue)}.mk-Airbus{background:var(--coral)}.mk-Other{background:var(--mute)}
+@media(max-width:900px){.dd{grid-template-columns:minmax(0,1fr)}.spot{grid-template-columns:minmax(0,1fr)}}
+.worst.saves b{color:var(--good)}
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -669,7 +681,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <section class="glass card" id="s-globe" data-nav="Globe" style="margin-top:14px"><header><h2>Globe</h2><span id="globeCap"></span></header><div class="globe"><canvas id="globe" aria-label="3D globe of your routes; drag to spin" role="img"></canvas></div></section>
   <section id="s-distance" data-nav="Distance &amp; months" class="row2">
     <div class="glass card fill"><header><h2 id="cumH">Distance flown</h2><span id="cumS"></span></header><div class="fig" id="cCum" style="min-height:300px"></div></div>
-    <div class="glass card"><header><h2>Every month</h2><span>Click a year</span></header><div class="heat" id="heat"></div></div>
+    <div class="glass card"><header><h2>Every month</h2><span>Click a year</span></header><div class="heat" id="heat"></div><p class="sub2 hlg" id="heatLg"></p></div>
   </section>
   <section id="s-years" data-nav="Years &amp; clock" class="row2">
     <div class="glass card fill"><header><h2 id="whenH">Flights per year</h2><span>Click a bar to filter</span></header><div class="fig" id="cYear"></div></div>
@@ -693,6 +705,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 
   <section class="glass card" id="s-landed" data-nav="States &amp; countries" style="margin-top:14px"><header><h2 id="landedH">Where you’ve landed</h2><span>Hover a state</span></header><div class="landed"><div id="usMap" class="usmap"></div><div id="ctryList" class="ctry2"></div></div></section>
   <section class="glass card" id="s-collection" data-nav="Aircraft collection" style="margin-top:14px"><header><h2 id="collH">Aircraft collection</h2><span>Families flown · locked ones to chase</span></header><div id="collGrid" class="coll"></div></section>
+  <section class="glass card" id="s-spot" data-nav="Plane spotting" style="margin-top:14px"><header><h2 id="spotH">Plane spotting</h2><span>Tails &amp; families</span></header><div id="spotBody"></div></section>
   <section id="s-trips" data-nav="Trips" class="glass card" style="margin-top:14px"><header><h2 id="tripH">Trips</h2><span class="tseg" role="group" aria-label="Show trips"><button type="button" data-m="all" aria-pressed="true">All</button><button type="button" data-m="fly" aria-pressed="false">Flights</button><button type="button" data-m="road" aria-pressed="false">Road trips</button></span></header><div class="trips" id="trips"></div><div class="more"><button class="ibtn" id="tripMore" type="button" aria-controls="trips" aria-expanded="false">Show all</button></div></section>
   <section class="glass card" id="s-road" data-nav="On the road" style="margin-top:14px"><header><h2>On the road</h2><span>Drives from your Ground tab · dashed = assumed</span></header><div id="roadStats" class="rstats"></div><div class="road"><div id="roadMap" class="roadmap"></div><ul id="roadList" class="rlist"></ul></div></section>
   <section id="s-passport" data-nav="Passport" class="glass card" style="margin-top:14px"><header><h2 id="passH">Airport passport</h2><span>Stamped on first visit · hover a stamp</span></header>
@@ -1010,7 +1023,7 @@ const heatmap=()=>{const base=byAl(),ys=SPAN.slice().reverse(),cnt={};let mx=0;b
   ys.forEach(y=>{const row=MON.map((_,i)=>cnt[y+'-'+(i+1)]||0),tot=row.reduce((a,b)=>a+b,0);
     h+=`<button type="button" data-y="${y}" class="${S.year===y?'sel':''}">'${String(y).slice(2)}</button>`+row.map((v,i)=>`<span class="c${v?' on':''}${v&&v===mx?' mx':''}${S.year===y?' row-sel':''}" style="--a:${v?Math.round(25+75*v/mx):0}%" data-tip="${MON[i]} ${y}: ${v} flight${v===1?'':'s'}"></span>`).join('')+`<span class="tot">${tot||''}</span>`});
   const mt=MON.map((_,i)=>base.filter(x=>x.m===i+1).length);h+='<span class="tot" style="text-align:left">Σ</span>'+mt.map(v=>`<span class="hd tot" style="text-align:center">${v}</span>`).join('')+`<span class="tot">${base.length}</span>`;
-  $('heat').innerHTML=h;$('heat').querySelectorAll('button[data-y]').forEach(b=>b.addEventListener('click',()=>setYear(S.year===+b.dataset.y?'all':+b.dataset.y)))};
+  $('heat').innerHTML=h;{const top=Object.entries(cnt).filter(([,v])=>v===mx&&mx>0).map(([k])=>{const [y,m]=k.split('-');return `${MON[m-1]} ${y}`}).sort();const bm=mt.indexOf(Math.max(...mt));$('heatLg').innerHTML=mx?`<span class="hsw"></span> Busiest month${top.length>1?'s':''}: <b>${top.slice(0,3).join(', ')}${top.length>3?` +${top.length-3} more`:''}</b> · ${mx} flight${mx>1?'s':''}${base.length>12?` · across all years, ${MON[bm]} is your busiest`:''}`:''}$('heat').querySelectorAll('button[data-y]').forEach(b=>b.addEventListener('click',()=>setYear(S.year===+b.dataset.y?'all':+b.dataset.y)))};
 /* aircraft outlines at true relative size: [length m, span m, engines: 'w2','w4','r2'] */
 const DIMS=[[/747/,70.7,64.4,'w4'],[/777/,63.7,60.9,'w2'],[/787-9/,62.8,60.1,'w2'],[/787/,56.7,60.1,'w2'],[/A330-9|A339/,63.7,64,'w2'],[/A330/,63.7,60.3,'w2'],[/767/,54.9,47.6,'w2'],[/757-3/,54.4,38,'w2'],[/757/,47.3,38,'w2'],
   [/A321/,44.5,35.8,'w2'],[/A320|A20N/,37.6,35.8,'w2'],[/A319/,33.8,35.8,'w2'],[/737 MAX 9|737-9/,42.2,35.9,'w2'],[/737 MAX 8|737-8/,39.5,35.9,'w2'],[/737-9/,42.1,35.8,'w2'],[/737-8/,39.5,35.8,'w2'],[/737-7/,33.6,35.8,'w2'],[/737-4/,36.4,28.9,'w2'],[/737-3/,33.4,28.9,'w2'],[/737/,39.5,35.8,'w2'],
@@ -1187,7 +1200,7 @@ const watch=()=>{const h=k=>ev=>{if(ev.type==='data'){const p=ev.result.payload,
     live[k]=vals;live.at=ev.result.cache?ev.result.cache.storedAt:Date.now();apply()}else onErr(ev.error)};
   mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:TAB+'!A:Z'},h('v'),{refetchInterval:60000});
   mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Coords!A:C'},h('c'),{refetchInterval:300000});
-  mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Ground!A:O'},ev=>{if(ev.type!=='data')return;const p=ev.result.payload,v=p&&(p.values||(p.content&&p.content.values));if(Array.isArray(v)){live.g=v;setGround(v);if(ALL.length){renderTrips(cur());renderExtras(cur())}}},{refetchInterval:300000})};
+  mcp.watchTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Ground!A:O'},ev=>{if(ev.type!=='data')return;const p=ev.result.payload,v=p&&(p.values||(p.content&&p.content.values));if(Array.isArray(v)){live.g=v;setGround(v);if(ALL.length){renderTrips(cur());renderExtras(cur());if($('stamps')){$('stamps').querySelectorAll('.land').forEach(e=>e.remove());$('stamps').insertAdjacentHTML('beforeend',landStamps(cur()))}}}},{refetchInterval:300000})};
 $('sync').addEventListener('click',async()=>{window.__syncTap=Date.now();if(!mcp)return openCx();const st=$('sync').dataset.state;setSync('busy','Syncing…','Reading the flight sheet');
   try{if(st==='off'){const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:TAB+'!A:Z'});const p=r.payload;live.v=p&&(p.values||(p.content&&p.content.values));
       const r2=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:'Coords!A:C'});const p2=r2.payload;live.c=p2&&(p2.values||(p2.content&&p2.content.values));live.at=Date.now();apply();watch()}
@@ -1413,6 +1426,7 @@ const renderInsights=L=>{
       <div class="hist">${buckets.map(([l,n],i)=>`<div data-tip="${l}: ${n} flights"><i style="height:${n/bm*100}%;background:${i<2?'var(--good)':i<3?'#f5b041':'var(--bad)'}"></i><span>${l}</span></div>`).join('')}</div></div>
       <div><h3 class="h3">By airline <small>(3+ flights)</small></h3><div class="bars">${byA.map(([k,p,a,n])=>`<span class="n">${esc(AL[k])}</span><span class="t"><i style="width:${p*100}%;background:linear-gradient(90deg,var(--good),color-mix(in srgb,var(--good) 60%,var(--cyan)))"></i></span><span class="k" data-tip="avg ${dmin(Math.round(a))} · ${n} flights">${Math.round(p*100)}%</span>`).join('')}</div></div>
       <div><h3 class="h3">Worst delays</h3><ol class="worst">${worst.map(o=>`<li><b>${dmin(o.m)}</b><span>${esc(o.x.fn)} ${o.x.f} → ${o.x.t}<small>${dlabel(o.x.d)}</small></span></li>`).join('')}</ol></div>`}
+  if(D.length)$('otBody').insertAdjacentHTML('beforeend',delayDeep(L));renderSpot(L);
   renderTrips(L);
   /* passport */
   const first={},vis=count(L.flatMap(x=>[x.f,x.t]),c=>c);L.slice().sort((a,b)=>a.d<b.d?-1:1).forEach(x=>[x.f,x.t].forEach(c=>{if(!first[c])first[c]=x.d}));
@@ -1420,7 +1434,7 @@ const renderInsights=L=>{
   const ctries=[...new Set(order.map(c=>AP[c][4]))];
   $('passH').textContent=`Airport passport · ${order.length} airports, ${ctries.length} countries`;
   $('ctry').innerHTML=ctries.map(c=>`<span>${esc(c)} <b>${order.filter(a=>AP[a][4]===c).length}</b></span>`).join('');
-  const PT=connInfo(L).transit;$('stamps').innerHTML=order.map((c,i)=>{const s=stampSvg(c,i,first[c],vm[c]);return PT.has(c)?s.replace('<div class="stamp"','<div class="stamp transit"').replace(' · first visit',' · connections only · first visit').replace('</svg><em>','</svg><b class="tz">TRANSIT</b><em>'):s}).join('');
+  const PT=connInfo(L).transit;$('stamps').innerHTML=order.map((c,i)=>{const s=stampSvg(c,i,first[c],vm[c]);return PT.has(c)?s.replace('<div class="stamp"','<div class="stamp transit"').replace(' · first visit',' · connections only · first visit').replace('</svg><em>','</svg><b class="tz">TRANSIT</b><em>'):s}).join('');$('stamps').insertAdjacentHTML('beforeend',landStamps(L));
   $('ppno').textContent='No. FL'+(order.length?first[order[0]].slice(0,4):'');
   const mrzName='MICHAEL<B<M',n1=('P<USA'+mrzName+'<<FLIGHT<LOG').padEnd(44,'<').slice(0,44),n2=(`FL${String(L.length).padStart(4,'0')}<${order.length}APT<${ctries.length}CTY<${fmt(L.reduce((s,x)=>s+x.km,0)*0.621371).replace(/,/g,'')}MI`).padEnd(44,'<').slice(0,44);
   $('mrz').innerHTML=`<div>${esc(n1)}</div><div>${esc(n2)}</div>`;
@@ -1687,6 +1701,50 @@ $('kb').addEventListener('click',e=>{e.stopImmediatePropagation();openSearch()},
 document.addEventListener('keydown',e=>{const a=document.activeElement,typing=a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable);
   if(((e.key==='/'&&!typing)||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'))&&!srD.open&&!document.querySelector('dialog[open]')){e.preventDefault();e.stopImmediatePropagation();openSearch()}},true);
 window.__search={open:openSearch,idx:()=>SRI.length};
+
+/* ================= land-border stamps (countries reached only by road) ================= */
+const landStampSvg=(c,d,n)=>{const a=AP[c],ink=INK[a[4]]||'#334155',dt=S.share?`${MONU[+d.slice(5,7)-1]} ${d.slice(0,4)}`:`${d.slice(8,10)} ${MONU[+d.slice(5,7)-1]} ${d.slice(0,4)}`,iso=(ISO2[a[4]]||a[4].slice(0,2)).toUpperCase();
+  const car='<path d="M-11,2 L-9,-3 Q-8,-5 -6,-5 H6 Q8,-5 9,-3 L11,2 V6 H8 V8 H5 V6 H-5 V8 H-8 V6 H-11 Z M-7,-3 L-8.5,1 H8.5 L7,-3 Z" fill="currentColor"/>';
+  const body=`<rect x="12" y="22" width="116" height="96" rx="6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-dasharray="7 3"/><rect x="18" y="28" width="104" height="84" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+    <text style="font-size:10px;font-weight:800;fill:currentColor;font-family:Geist,Inter,sans-serif;letter-spacing:1.6px;" x="70" y="45" text-anchor="middle">${esc(a[4].toUpperCase())}</text>
+    <text style="font-size:36px;font-weight:800;fill:currentColor;font-family:'Geist Mono',monospace;" x="70" y="78" text-anchor="middle">${esc(iso)}</text>
+    <g transform="translate(70,91) scale(.9)">${car}</g>
+    <text style="font-size:9.5px;font-weight:700;fill:currentColor;font-family:'Geist Mono',monospace;" x="70" y="108" text-anchor="middle">${dt}</text>`;
+  return `<div class="stamp land" style="--r:${(-4).toFixed(1)}deg;color:${ink}" data-tip="${esc(a[0])}, ${esc(a[4])} · entered by road · ${S.share?dt:dlabel(d)}${n>1?' · '+n+' crossings':''}"><svg viewBox="0 0 140 140" aria-label="${esc(a[4])} land border stamp"><g filter="url(#ink)" fill="currentColor" font-family="Geist,Inter,sans-serif">${body}</g></svg><b class="tz">BY ROAD</b><em>${n}×</em></div>`};
+const landStamps=L=>{const yrs=new Set(L.map(x=>x.y)),flownC=new Set(L.flatMap(x=>[x.f,x.t]).map(c=>AP[c]&&AP[c][4])),seen={};
+  GROUND.filter(g=>S.year==='all'||g.y===+S.year||yrs.has(g.y)).forEach(g=>[g.f,g.t].forEach(c=>{const a=AP[c];if(!a||a[5]!=='place'||flownC.has(a[4]))return;const k=a[4];if(!seen[k])seen[k]={c,d:g.d,n:0};seen[k].n++;if(g.d<seen[k].d)seen[k]={...seen[k],c,d:g.d}}));
+  return Object.values(seen).map(o=>landStampSvg(o.c,o.d,Math.ceil(o.n/2))).join('')};
+
+/* ================= delay deep dive ================= */
+const delayDeep=L=>{const D=L.map(x=>({x,m:delayOf(x)})).filter(o=>o.m!=null);if(D.length<4)return '';
+  const pct=z=>z.length?Math.round(z.filter(o=>o.m<=15).length/z.length*100):0,avg=z=>Math.round(z.reduce((s,o)=>s+o.m,0)/z.length);
+  const row=(lab,z,tip)=>`<span class="n">${lab}</span><span class="t"><i style="width:${pct(z)}%;background:linear-gradient(90deg,var(--good),color-mix(in srgb,var(--good) 60%,var(--cyan)))"></i></span><span class="k" data-tip="${tip||''}avg ${dmin(avg(z))} · ${z.length} flights">${pct(z)}%</span>`;
+  const depOf=o=>{const dp=o.x.aDep&&o.x.dep?(Date.parse(o.x.aDep.replace(' ','T')+':00Z')-Date.parse(o.x.d+'T'+o.x.dep+':00Z'))/6e4:null;return dp!=null&&Math.abs(dp)<1440?dp:null};
+  const byAp=count(D.map(o=>o.x.f),c=>c).filter(([,n])=>n>=3).map(([c])=>[c,D.filter(o=>o.x.f===c)]).sort((a,b)=>pct(b[1])-pct(a[1]));
+  const slots=[['Early (before 10)',o=>+o.x.dep.slice(0,2)<10],['Midday (10–5)',o=>{const h=+o.x.dep.slice(0,2);return h>=10&&h<17}],['Evening (after 5)',o=>+o.x.dep.slice(0,2)>=17]].map(([l,f])=>[l,D.filter(o=>o.x.dep&&f(o))]).filter(s=>s[1].length);
+  const seas=[['Winter',[12,1,2]],['Spring',[3,4,5]],['Summer',[6,7,8]],['Fall',[9,10,11]]].map(([l,ms])=>[l,D.filter(o=>ms.includes(o.x.m))]).filter(s=>s[1].length);
+  const saves=D.map(o=>({o,dp:depOf(o)})).filter(s=>s.dp!=null&&s.dp>=10&&s.o.m<s.dp-5).sort((a,b)=>(b.dp-b.o.m)-(a.dp-a.o.m));
+  const yrs=count(D,o=>o.x.y).map(([y])=>[y,D.filter(o=>o.x.y===+y)]).filter(([,z])=>z.length>=3).sort((a,b)=>a[0]-b[0]);
+  const ymax=Math.max(1,...yrs.map(([,z])=>Math.abs(avg(z))));
+  return `<div class="dd"><div><h3 class="h3">By departure airport <small>(3+ flights)</small></h3><div class="bars">${byAp.map(([c,z])=>row(c,z,(AP[c]?AP[c][0]+' · ':''))).join('')}</div></div>
+    <div><h3 class="h3">By time of day</h3><div class="bars">${slots.map(([l,z])=>row(l,z)).join('')}</div><h3 class="h3" style="margin-top:12px">By season</h3><div class="bars">${seas.map(([l,z])=>row(l,z)).join('')}</div></div>
+    <div><h3 class="h3">Average arrival delay by year</h3><div class="ybar">${yrs.map(([y,z])=>{const a=avg(z);return `<div data-tip="${y}: avg ${dmin(a)} · ${pct(z)}% on time · ${z.length} flights"><i class="${a>15?'bad':a>0?'mid':'good'}" style="height:${Math.max(4,Math.abs(a)/ymax*100)}%"></i><span>'${String(y).slice(2)}</span></div>`}).join('')}</div>
+    ${saves.length?`<h3 class="h3" style="margin-top:12px">Pilot made up time <small>left late, landed closer to schedule</small></h3><ol class="worst saves">${saves.slice(0,3).map(s=>`<li><b>−${Math.round(s.dp-s.o.m)}m</b><span>${esc(s.o.x.fn)} ${s.o.x.f} → ${s.o.x.t}<small>left ${dmin(Math.round(s.dp))} · landed ${dmin(s.o.m)} · ${dlabel(s.o.x.d)}</small></span></li>`).join('')}</ol>`:''}</div></div>`};
+
+/* ================= plane spotting ================= */
+const renderSpot=L=>{const el=$('spotBody');if(!el)return;if(S.share){$('s-spot').hidden=true;return}$('s-spot').hidden=false;
+  const T=count(L.filter(x=>x.reg),x=>x.reg),rep=T.filter(([,n])=>n>1),withAc=L.filter(x=>x.ac);
+  const fam=n=>{n=n||'';const m=n.match(/(Boeing|Airbus|Embraer|Bombardier|McDonnell Douglas)\s+([A-Z]?\d{3})/i);return m?`${m[1].replace(/McDonnell Douglas/i,'MD')} ${m[2].toUpperCase()}`:n.replace(/\s*\(.*\)$/,'')};
+  const fams=count(withAc,x=>fam(x.ac)).slice(0,10),fm=Math.max(1,...fams.map(f=>f[1]));
+  const mk=count(withAc,x=>/airbus/i.test(x.ac)?'Airbus':/boeing/i.test(x.ac)?'Boeing':'Other'),tot=withAc.length||1;
+  const inf=withAc.filter(x=>/inferred/i.test(x.note||'')).length;
+  const big=withAc.slice().sort((a,b)=>dims(b.ac)[1]-dims(a.ac)[1])[0],small=withAc.slice().sort((a,b)=>dims(a.ac)[1]-dims(b.ac)[1])[0];
+  $('spotH').textContent=`Plane spotting · ${T.length} tails logged`;
+  el.innerHTML=`<div class="spot"><div><h3 class="h3">Same plane, again <small>${rep.length?`${rep.length} tail${rep.length>1?'s':''} flown more than once`:'no repeats yet'}</small></h3>
+      ${rep.length?`<ul class="rep">${rep.slice(0,8).map(([r,n])=>{const F=L.filter(x=>x.reg===r).sort((a,b)=>a.d<b.d?-1:1);return `<li><b class="mono">${esc(r)}</b><span>${esc(F[0].ac||'')}<small>${F.map(x=>`${x.f}→${x.t} ${dlabel(x.d).replace(/, \d{4}$/,'')} '${String(x.y).slice(2)}`).join(' · ')}</small></span><em>${n}×</em></li>`}).join('')}</ul>`:'<p class="sub2">Fly the same tail twice and it shows up here.</p>'}</div>
+    <div><h3 class="h3">Families flown</h3><div class="bars">${fams.map(([f,n])=>`<span class="n">${esc(f)}</span><span class="t"><i style="width:${n/fm*100}%"></i></span><span class="k">${n}</span>`).join('')}</div>
+      <div class="mk">${mk.map(([m,n])=>`<span style="flex:${n}" class="mk-${m}" data-tip="${m}: ${n} flights">${m} ${Math.round(n/tot*100)}%</span>`).join('')}</div>
+      <p class="sub2">Biggest: ${esc(big?big.ac:'—')} · smallest: ${esc(small?small.ac:'—')}${inf?` · ${inf} flight${inf>1?'s':''} with an inferred type`:''}</p></div></div>`};
 
 const verifyRow=async x=>{const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:`${TAB}!A${x.row}:D${x.row}`},{cache:{refresh:true}}),p=r.payload,v=((p&&(p.values||(p.content&&p.content.values)))||[[]])[0]||[];
   const a=parseAp(v[2]),b=parseAp(v[3]);return pDate(v[0])===x.d&&a&&b&&a.c===x.f&&b.c===x.t};
