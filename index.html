@@ -2126,13 +2126,13 @@ const FM=(()=>{const cv=$('fmC'),g=cv.getContext('2d'),wrap=$('map'),tip=$('fmTi
   const R2=Math.PI/180,toV=(lo,la)=>{const a=lo*R2,b=la*R2;return [Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)]};
   const ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));
   const PAL=['#ff6b4a','#22d3ee','#a78bfa','#facc15','#34d399','#f472b6','#60a5fa','#fb923c','#e879f9','#4ade80'];
-  const VIEWS3={us:{lam:-97,phi:37,z:2.05},eu:{lam:13,phi:47,z:2.7},w:{lam:-35,phi:24,z:1}};
+  const VIEWS3={us:{lam:-98,phi:25,z:1.95},eu:{lam:13,phi:36,z:2.6},w:{lam:-35,phi:20,z:1}};
   let LAND=null,base=[],hl=null,F=[],routes=[],ports=[],alCol={},yr=[0,0],nmax=1,dirty=true,visible=false,raf=0,last=0,t0=performance.now();
   const st={f:{y:'all',al:'all',ap:null},color:'airline',hlRoute:null,gy:null};
   let cam={...VIEWS3.us},tgt={...cam},drag=null,vel=[0,0],idle=0,hover=null,pins=[];
   const PTS={};
   const arcPts=(a,b)=>{const k=a+'>'+b;if(PTS[k])return PTS[k];const A=toV(AP[a][3],AP[a][2]),B=toV(AP[b][3],AP[b][2]),d=ang(A,B),n=Math.max(16,Math.min(90,Math.round(d*60))),o=[];
-    for(let i=0;i<=n;i++){const f=i/n,sa=d?Math.sin((1-f)*d)/Math.sin(d):1-f,sb=d?Math.sin(f*d)/Math.sin(d):f,h=1+Math.sin(Math.PI*f)*(0.012+0.16*d/Math.PI);o.push([(sa*A[0]+sb*B[0])*h,(sa*A[1]+sb*B[1])*h,(sa*A[2]+sb*B[2])*h])}
+    for(let i=0;i<=n;i++){const f=i/n,sa=d?Math.sin((1-f)*d)/Math.sin(d):1-f,sb=d?Math.sin(f*d)/Math.sin(d):f,h=1+Math.sin(Math.PI*f)*(0.05+0.34*Math.sqrt(d/Math.PI));o.push([(sa*A[0]+sb*B[0])*h,(sa*A[1]+sb*B[1])*h,(sa*A[2]+sb*B[2])*h])}
     return PTS[k]={pts:o,d}};
   const mix=(c1,c2,t)=>{const p=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),a=p(c1),b=p(c2);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
   const ramp=(stops,t)=>{t=Math.max(0,Math.min(1,t));const k=Math.min(stops.length-2,Math.floor(t*(stops.length-1)));return mix(stops[k],stops[k+1],t*(stops.length-1)-k)};
@@ -2149,7 +2149,7 @@ const FM=(()=>{const cv=$('fmC'),g=cv.getContext('2d'),wrap=$('map'),tip=$('fmTi
   /* ---------- camera ---------- */
   const rot=v=>{const l=cam.lam*R2,p=cam.phi*R2,cl=Math.cos(l),sl=Math.sin(l),cp=Math.cos(p),sp=Math.sin(p);const x1=v[0]*cl-v[2]*sl,z1=v[0]*sl+v[2]*cl;return [x1,v[1]*cp-z1*sp,v[1]*sp+z1*cp]};
   const aimAt=(vs,zmax=6)=>{let c=[0,0,0];vs.forEach(v=>{c[0]+=v[0];c[1]+=v[1];c[2]+=v[2]});const n=Math.hypot(...c)||1;c=c.map(x=>x/n);let e=0;vs.forEach(v=>{const m=Math.hypot(...v);e=Math.max(e,ang(c,[v[0]/m,v[1]/m,v[2]/m]))});
-    const lo=Math.atan2(c[0],c[2])/R2,la=Math.asin(c[1])/R2;let dl=lo-cam.lam;dl=((dl+540)%360)-180;tgt={lam:cam.lam+dl,phi:Math.max(-60,Math.min(70,la)),z:Math.min(zmax,Math.max(1,0.8/Math.sin(Math.min(1.4,e*1.15+0.03))))};idle=0;kick()};
+    const lo=Math.atan2(c[0],c[2])/R2,la=Math.asin(c[1])/R2;let dl=lo-cam.lam;dl=((dl+540)%360)-180;tgt={lam:cam.lam+dl,phi:Math.max(-60,Math.min(70,la-14)),z:Math.min(zmax,Math.max(1,0.8/Math.sin(Math.min(1.4,e*1.15+0.03))))};idle=0;kick()};
   const setView=k=>{const v=VIEWS3[k]||VIEWS3.us;let dl=v.lam-cam.lam;dl=((dl+540)%360)-180;tgt={lam:cam.lam+dl,phi:v.phi,z:v.z};idle=0;kick()};
   /* ---------- drawing ---------- */
   let W=0,H=0,Rr=0,cx=0,cy=0;
