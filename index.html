@@ -2637,11 +2637,11 @@ window.__fm=FM;
  }}
 /* animated name: writes itself once, then every 8s a data point travels the signal line with a glint across the letters */
 {const s=document.querySelector('.nmS');if(s){const tx=s.querySelector('.nmTx'),W=s.querySelector('.nmWr'),Ln=s.querySelector('.nmLn'),G=s.querySelector('.nmG'),Pt=s.querySelector('.nmPt'),Rp=s.querySelector('.nmRp');let w=172;
-  const fit=()=>{let m=0;try{m=Math.ceil(tx.getComputedTextLength())}catch(e){}if(m){w=m;s.setAttribute('width',w+6);s.setAttribute('viewBox',`-1 0 ${w+6} 24`)}};
+  const fit=()=>{let m=0;try{m=Math.ceil(tx.getBBox().width||tx.getComputedTextLength())}catch(e){}if(m&&m+2!==w){w=m+2;s.setAttribute('width',w+8);s.setAttribute('viewBox',`-1 0 ${w+8} 24`);if(reduce)put(1,w,1,-99,1)}};
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,cl=x=>Math.max(0,Math.min(1,x));
   const put=(rev,px,pop,gx,rip)=>{W.setAttribute('width',Math.max(.01,w*rev));Ln.setAttribute('width',Math.max(.01,w*rev));Pt.setAttribute('transform',`translate(${px} 0)`);Pt.style.opacity=pop;G.setAttribute('x',gx);
     Rp.setAttribute('r',2.6*(1+3*rip));Rp.style.opacity=rip<.6?.8*(1-rip/.6):0};
-  fit();(document.fonts&&document.fonts.ready||Promise.resolve()).then(fit);addEventListener('load',fit);
+  fit();if(document.fonts){document.fonts.ready.then(fit);document.fonts.addEventListener?.('loadingdone',fit);document.fonts.load('400 13px Michroma').then(fit,()=>{})}addEventListener('load',fit);{let n=0;const iv=setInterval(()=>{fit();if(++n>=12)clearInterval(iv)},500)}
   if(reduce){put(1,w,1,-99,1)}else{const t0=performance.now();let raf=0;
     const tick=now=>{raf=0;const ms=now-t0,rip=((ms-1900)%2400+2400)%2400/2400;
       if(ms<1900){const u=ease(cl((ms-300)/1600));put(u,w*u,cl((ms-300)/240),-99,1)}
