@@ -1,5 +1,5 @@
 /* Flight Log service worker: works offline, always tries the network first for the page and data. */
-const CACHE = 'flight-log-v2';
+const CACHE = 'flight-log-v3';
 const CORE = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './favicon-32.png'];
 
 self.addEventListener('install', e => {
