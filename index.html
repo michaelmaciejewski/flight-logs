@@ -6,7 +6,7 @@
 <title>Michael's Flight Log</title>
 <meta name="description" content="Every flight since 2005: routes, stats, trips and an airport passport.">
 <meta name="theme-color" content="#05070D">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest"><script>try{var t=localStorage.getItem("fl_theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="brand/app-flight.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1005,7 +1005,7 @@ h1{font-family:var(--font-display);font-weight:400;text-transform:uppercase;lett
 .appName{flex:none;font:400 13px/1 var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--app);padding-left:10px;border-left:1px solid var(--line-200);white-space:nowrap}
 .bar .wrap.mm-nav .chips{margin-left:auto}
 @media (max-width:900px){.mmName{display:none}}
-@media (max-width:640px){.bar .wrap.mm-nav{border-radius:var(--radius-lg);padding:6px 6px 6px 12px;flex-wrap:wrap;row-gap:6px}.appName{font-size:11px;padding-left:8px;margin-right:auto}.bar .wrap.mm-nav .chips{order:9;flex:1 1 100%;margin-left:0}}
+@media (max-width:640px){.bar .wrap.mm-nav{border-radius:var(--radius-lg);padding:6px 6px 6px 12px;flex-wrap:wrap;row-gap:6px}.appName{font-size:11px;padding-left:8px;margin-right:auto}.bar .wrap.mm-nav .chips{order:9;flex:1 1 150px;margin-left:0}#themeB{order:10}#units{order:11}#kb{order:12}}
 /* controls */
 .ibtn{font:500 13px var(--font-sans);border-radius:var(--radius-md);border:1px solid var(--glass-stroke);background:var(--glass-fill);color:var(--ink-100);box-shadow:inset 0 1px 0 var(--glass-highlight);transition:background-color var(--dur-fast) var(--ease-out),box-shadow var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
 .ibtn:hover{background:var(--glass-fill-strong)}.ibtn:active{transform:scale(.98)}
@@ -1040,6 +1040,7 @@ h1{font-family:var(--font-display);font-weight:400;text-transform:uppercase;lett
 /* charts */
 .fig line,.grid line{stroke:var(--line-100)}
 @media (prefers-reduced-motion:reduce){.glass,.ibtn,main>section.glass{transition:none}}
+.ibtn{min-height:44px;min-width:44px}.bar .ibtn{height:44px}
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -1098,10 +1099,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <body class="mm-aurora" style="--app: var(--app-flight)">
 <div class="bar">
   <div class="wrap mm-nav mm-glass mm-glass--brand">
-    <a class="mm-nav__brand" href="https://michaelmaciejewski.github.io/" aria-label="Michael Maciejewski: portfolio home"><svg class="fl-anim" width="32" height="32" viewBox="0 0 120 120" role="img" aria-label="Flight Log icon"><defs><linearGradient id="flA-bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#16213A"/><stop offset="1" stop-color="#05070D"/></linearGradient><linearGradient id="flA-sig" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4FD1FF" stop-opacity="0"/><stop offset="1" stop-color="#4FD1FF"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#flA-bg)"/><g class="fl-plane"><g transform="translate(19 8) scale(0.82)"><path d="M80 16 L18 46 L45 49 Z" fill="#4FD1FF"/><path d="M80 16 L45 49 L53 72 Z" fill="#4FD1FF" fill-opacity="0.55"/></g></g><g transform="translate(17 87) scale(0.2)"><polygon points="12,80 12,18 20,18 20,80" fill="#F4F6FA"/><polygon points="20,18 33,42 33,62 20,38" fill="#8E9BBA"/><polygon points="33,42 46,18 46,38 33,62" fill="#F4F6FA"/><polygon points="46,18 54,18 54,80 46,80" fill="#C9D2E6"/><polygon points="54,18 67,42 67,62 54,38" fill="#2B728C"/><polygon points="67,42 80,18 80,38 67,62" fill="#4FD1FF"/><polygon points="80,18 88,18 88,80 80,80" fill="#4FD1FF"/></g><rect x="38" y="98.8" width="54" height="1.6" fill="url(#flA-sig)"/><path class="fl-flow" d="M40 99.6H92"/><circle class="fl-rip" cx="96" cy="99.6" r="2.3"/><g class="fl-pt"><circle cx="96" cy="99.6" r="4.5" fill="#4FD1FF" fill-opacity="0.22"/><circle cx="96" cy="99.6" r="2.3" fill="#4FD1FF"/></g></svg>
-<span class="mmName">MICHAEL MACIEJEWSKI</span></a><span class="appName">Flight Log</span>
+    <span class="mm-nav__brand"><svg class="fl-anim" width="32" height="32" viewBox="0 0 120 120" role="img" aria-label="Flight Log icon"><defs><linearGradient id="flA-bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#16213A"/><stop offset="1" stop-color="#05070D"/></linearGradient><linearGradient id="flA-sig" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4FD1FF" stop-opacity="0"/><stop offset="1" stop-color="#4FD1FF"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#flA-bg)"/><g class="fl-plane"><g transform="translate(19 8) scale(0.82)"><path d="M80 16 L18 46 L45 49 Z" fill="#4FD1FF"/><path d="M80 16 L45 49 L53 72 Z" fill="#4FD1FF" fill-opacity="0.55"/></g></g><g transform="translate(17 87) scale(0.2)"><polygon points="12,80 12,18 20,18 20,80" fill="#F4F6FA"/><polygon points="20,18 33,42 33,62 20,38" fill="#8E9BBA"/><polygon points="33,42 46,18 46,38 33,62" fill="#F4F6FA"/><polygon points="46,18 54,18 54,80 46,80" fill="#C9D2E6"/><polygon points="54,18 67,42 67,62 54,38" fill="#2B728C"/><polygon points="67,42 80,18 80,38 67,62" fill="#4FD1FF"/><polygon points="80,18 88,18 88,80 80,80" fill="#4FD1FF"/></g><rect x="38" y="98.8" width="54" height="1.6" fill="url(#flA-sig)"/><path class="fl-flow" d="M40 99.6H92"/><circle class="fl-rip" cx="96" cy="99.6" r="2.3"/><g class="fl-pt"><circle cx="96" cy="99.6" r="4.5" fill="#4FD1FF" fill-opacity="0.22"/><circle cx="96" cy="99.6" r="2.3" fill="#4FD1FF"/></g></svg>
+<span class="mmName">MICHAEL MACIEJEWSKI</span></span><span class="appName">Flight Log</span>
     <div class="chips" id="years" role="toolbar" aria-label="Filter by year"></div>
-    <button class="ibtn" id="units" type="button" aria-label="Switch distance units">mi</button>
+    <button class="ibtn" id="themeB" type="button" aria-label="Theme"></button><button class="ibtn" id="units" type="button" aria-label="Switch distance units">mi</button>
     <button class="ibtn sync" id="sync" type="button" data-state="busy" aria-label="Sync status. Click to refresh from the sheet"><i></i><span id="syncT">Loading…</span></button>
     <button class="ibtn add" id="addB" type="button" disabled aria-label="Add flight"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="hide-sm">Add flight</span></button>
     <button class="ibtn" id="kb" type="button" aria-label="Search (press /)" data-tip="Search flights, trips, planes, places · press /"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
@@ -2599,6 +2600,14 @@ const FM=(()=>{const cv=$('fmC'),g=cv.getContext('2d'),wrap=$('map'),tip=$('fmTi
     if(key&&key!==lastHL){const H2=(Array.isArray(hl)?hl:[hl]).filter(x=>AP[x.f]&&AP[x.t]);if(H2.length)aimAt(H2.flatMap(x=>[toV(AP[x.f][3],AP[x.f][2]),toV(AP[x.t][3],AP[x.t][2])]),timer?3.2:5)}lastHL=key};
   return {update,setView,state:()=>({...st,cam:{...cam},routes:routes.length,ports:ports.length,F:F.length,visible}),pick:c=>{st.f.ap=c;syncSel();rebuild();focusAp(c)}}})();
 window.__fm=FM;
+
+/* ================= theme toggle: Auto -> Midnight -> Daylight ================= */
+{const TH=[['auto','Auto · follows your device','<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'],['dark','Midnight','<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'],['light','Daylight','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>']];
+ const cur=()=>document.documentElement.dataset.theme||'auto';
+ const paint=()=>{const t=TH.find(x=>x[0]===cur())||TH[0],b=$('themeB');b.innerHTML=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${t[2]}</svg>`;b.setAttribute('aria-label',`Theme: ${t[1]}. Click to change`);b.dataset.tip=`Theme: ${t[1]}`;
+   const dark=cur()==='dark'||(cur()==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#05070D':'#F4F7FB')};
+ $('themeB').addEventListener('click',()=>{const i=TH.findIndex(x=>x[0]===cur()),n=TH[(i+1)%TH.length][0];if(n==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=n;try{n==='auto'?localStorage.removeItem('fl_theme'):localStorage.setItem('fl_theme',n)}catch(e){}paint();toast('Theme: '+TH.find(x=>x[0]===n)[1]);requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))});
+ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',paint);paint()}
 
 const verifyRow=async x=>{const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:`${TAB}!A${x.row}:D${x.row}`},{cache:{refresh:true}}),p=r.payload,v=((p&&(p.values||(p.content&&p.content.values)))||[[]])[0]||[];
   const a=parseAp(v[2]),b=parseAp(v[3]);return pDate(v[0])===x.d&&a&&b&&a.c===x.f&&b.c===x.t};
