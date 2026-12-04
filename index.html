@@ -648,6 +648,33 @@ main>[data-tab]:first-of-type{margin-top:8px}
  .tind{top:4px;bottom:4px;border-radius:15px}
  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
  #toast{bottom:calc(96px + env(safe-area-inset-bottom))!important}}
+.posters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,44%),1fr));gap:16px}
+.ptile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px}.ptile:focus-visible .pp{outline:2px solid var(--cyan);outline-offset:3px}
+.ptile:hover .pp{transform:translateY(-3px);box-shadow:0 18px 34px -16px rgba(0,0,0,.55)}
+.ptile span{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:baseline}.ptile span b{font:600 13px "Geist Mono",monospace;color:var(--ink)}.ptile span i{margin-left:auto;font:500 12px "Geist Mono",monospace;font-style:normal;color:var(--coral)}
+.ptile.soon{cursor:default;opacity:.7}
+.pp{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:4px;background:#F4F2ED;box-shadow:0 10px 24px -14px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s;--k:.25}
+.ppi{position:absolute;left:0;top:0;width:800px;height:1000px;transform-origin:0 0;transform:scale(var(--k));background:#F4F2ED;color:#2A3138;font-family:Geist,Inter,system-ui,sans-serif}
+.ppi>svg{position:absolute;inset:0;width:800px;height:1000px;display:block;font-family:Geist,Inter,system-ui,sans-serif}
+.pft{position:absolute;left:56px;right:56px;top:690px;display:flex;flex-direction:column;gap:10px;border-top:3px solid #2A3138;padding-top:22px}
+.ptr{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ptt{margin:0;font-size:64px;font-weight:700;line-height:.95;letter-spacing:-1.5px;color:#2A3138;white-space:nowrap}
+.ped{margin:0;font:600 18px "Geist Mono",monospace;letter-spacing:1px;color:#ff6b4a;white-space:nowrap}
+.pnm{margin:0;font-size:20px;font-weight:500;letter-spacing:4px;text-transform:uppercase;color:#2A3138;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:10px;font-family:"Geist Mono",monospace}
+.pfc{display:flex;flex-direction:column;gap:5px}.pfc p{margin:0;font-size:12.5px;line-height:1.3;color:#6B7279}.pfc b{font-weight:600;color:#2A3138}.pfc p.acc,.pfc p.acc b{color:#ff6b4a}
+.pmiss{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;color:#6B7279;font-size:12px;padding:10px}.pmiss b{font:700 22px "Geist Mono",monospace;color:#2A3138}
+.stamp{cursor:pointer}
+dialog.pstd{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:14px;border-radius:18px;overflow:auto}
+dialog.pstd::backdrop{background:rgba(2,6,12,.72);backdrop-filter:blur(8px)}
+.psth{display:flex;align-items:center;gap:8px;margin-bottom:12px}.psth h2{flex:1}.psth .sub2{font-family:"Geist Mono",monospace}
+#pstB{width:min(100%,calc((100dvh - 110px)*.8));margin:0 auto}
+@media(prefers-reduced-motion:reduce){.pp{transition:none}}
+.ysp{width:min(62%,250px);margin-top:14px;transform:rotate(-2deg);box-shadow:0 22px 40px -18px rgba(0,0,0,.8)}.sl:has(.ysp) b{font-size:clamp(28px,8vw,40px)}
+
+.wr.poster{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+.wr.poster .wt{position:static}.wr.poster .ysp{width:min(58%,260px);margin-top:10px;animation:pstIn .9s cubic-bezier(.2,1.2,.3,1) .35s both}
+@keyframes pstIn{from{opacity:0;transform:translateY(30px) rotate(-8deg) scale(.9)}to{opacity:1;transform:rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){.wr.poster .ysp{animation:none}}
 /* section jump menu */
 .jump{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .jbar{display:flex;align-items:center;border-radius:999px;padding:4px;box-shadow:0 12px 30px -12px rgba(0,0,0,.45)}
@@ -728,6 +755,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   </section>
 
   <nav class="tabs glass" id="tabs" role="tablist" aria-label="Dashboard pages"></nav>
+<section class="glass card" id="s-posters" data-nav="Airport posters" style="margin-top:14px"><header><h2 id="postH">Airport posters</h2><span>Numbered by first visit · tap to open</span></header><div class="posters" id="posters"></div></section>
 <section class="glass card" id="s-recent" data-nav="Latest trips" style="margin-top:14px"><header><h2>Latest trips</h2><button type="button" class="ibtn" id="recentAll">All trips →</button></header><ul class="recent" id="recentL"></ul></section>
 <section id="s-map" data-nav="Route map" class="bento">
     <div class="glass mapcard">
@@ -893,6 +921,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <div class="rpTop"><div><b id="rpT"></b><small id="rpD"></small></div><button type="button" class="rpB" id="rpX" aria-label="Close replay">✕</button></div>
   <div class="rpBot"><div id="rpL" class="rpL" aria-live="polite"></div><div id="rpPips" class="rpPips"></div>
     <div class="rpCtl"><button type="button" class="rpB" id="rpRe" aria-label="Restart">↺</button><button type="button" class="rpB" id="rpPrev" aria-label="Previous leg">⏮</button><button type="button" class="rpB big" id="rpPlay" aria-label="Pause">❚❚</button><button type="button" class="rpB" id="rpNext" aria-label="Next leg">⏭</button><button type="button" class="rpB" id="rpSp" aria-label="Speed">1×</button></div></div></dialog>
+<dialog id="pst" class="glass pstd" aria-labelledby="pstT"><div class="psth"><h2 id="pstT">Poster</h2><span class="sub2" id="pstN"></span><button class="ibtn" type="button" id="pstD">Download</button><button class="ibtn" type="button" id="pstP" aria-label="Previous poster">←</button><button class="ibtn" type="button" id="pstX2" aria-label="Next poster">→</button><button class="ibtn" type="button" id="pstX" aria-label="Close">✕</button></div><div class="pp" id="pstB"></div></dialog>
 <div id="tip" role="tooltip"></div>
 <div id="toast" class="glass" role="status"></div>
 
@@ -1120,7 +1149,7 @@ const renderCharts=L=>{
   const alc=count(L,x=>x.al);bars($('bAir'),alc.slice(0,10).map(([k,n])=>[k,n,AL[k]]),{click:k=>setAl(S.al===k?'all':k),hi:k=>S.al===k});if(alc.length>10)$('bAir').insertAdjacentHTML('beforeend',`<span class="sub2" style="grid-column:1/-1">+${alc.length-10} more: ${alc.slice(10).map(a=>AL[a[0]]).join(', ')}</span>`);
   fleet(L);
   bars($('bRoute'),count(L,pairKey).slice(0,10).map(([k,n])=>[k,n,k.replace('–',' ⇄ ')]));
-  bars($('bPort'),count(L.flatMap(x=>[x.f,x.t]),c=>c).slice(0,12).map(([k,n])=>[k,n,`${k} · ${AP[k][0]}`]));
+  bars($('bPort'),count(L.flatMap(x=>[x.f,x.t]),c=>c).slice(0,12).map(([k,n])=>[k,n,`${k} · ${AP[k][0]}`]),{click:k=>openPoster(k)});
   const wt=count(L,x=>x.al)[0];$('whoH').textContent=wt?`Airlines · ${AL[wt[0]].split(' ')[0]} ${Math.round(wt[1]/L.length*100)}%`:'Airlines';
   const yc=count(base,x=>x.y)[0];$('whenH').textContent=yc?(S.year==='all'?`Flights per year · peak ${yc[0]} (${yc[1]})`:`Flights per year · ${S.year}: ${L.length}`):'Flights per year';
   const pc=count(L.flatMap(x=>[x.f,x.t]),c=>c)[0];$('whereH').textContent=pc?`Airports · ${pc[0]} is home base`:'Airports';
@@ -1204,7 +1233,7 @@ const renderNext=()=>{clearInterval(NEXT_T);const el=$('next');if(S.share){el.hi
 const ordinal=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 
 const render=()=>{stop();if(S.year!=='all'&&!YEARS.includes(S.year))S.year='all';if(S.al!=='all'&&!AL[S.al])S.al='all';
-  const L=cur();seq=L.slice().reverse();S.t=null;S.trip=null;S.tripKey=null;renderNext();renderChips();renderKPIs(L);drawFrame();renderCharts(L);renderRecs(L);renderInsights(L);renderQuality();renderLog(L);renderExtras(L);renderAch();renderRecent();syncURL();
+  const L=cur();seq=L.slice().reverse();S.t=null;S.trip=null;S.tripKey=null;renderNext();renderChips();renderKPIs(L);drawFrame();renderCharts(L);renderRecs(L);renderInsights(L);renderQuality();renderLog(L);renderExtras(L);renderAch();renderRecent();renderPosters();syncURL();
   $('build').textContent=`${ALL.length} flights · ${YEARS[0]}–${YEARS[YEARS.length-1]}`};
 
 /* ---------- live sync with the Google Sheet ---------- */
@@ -1227,7 +1256,7 @@ const gsPost=async body=>{let j;
   try{const r=await fetch(GS.url,{method:'POST',body:JSON.stringify({...body,token:GS.key})});j=await r.json()}catch(e){throw gsErr('network','Couldn’t reach the sheet')}
   if(!j||!j.ok){if(j&&j.code==='locked')throw gsErr('tool_error',j.error);if(j&&j.code==='bad_token'){GS.set(GS.url,'');openCx();throw gsErr('tool_error','Wrong PIN — enter it again')}throw gsErr(j&&j.code||'tool_error',j&&j.error||'The sheet write failed')}return {payload:{}}};
 const sheetShim=()=>{const W=[];
-  const run=async w=>{try{const v=await gsGet(w.range);w.cb({type:'data',result:{payload:{values:v},cache:{storedAt:Date.now()}}})}catch(e){w.cb({type:'error',error:e})}};
+  const run=async w=>{let v;try{v=await gsGet(w.range)}catch(e){w.cb({type:'error',error:e});return}try{w.cb({type:'data',result:{payload:{values:v},cache:{storedAt:Date.now()}}})}catch(e){console.error(e);window.__renderErr=e;try{toast(`Synced, but part of the page didn’t draw (${e&&e.name||'Error'}: ${e&&e.message||''})`)}catch(_){}}};
   const runAll=()=>Promise.all(W.map(run));
   addEventListener('focus',()=>{if(W.length&&Date.now()-(W.at||0)>10000){W.at=Date.now();runAll()}});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&W.length&&Date.now()-(W.at||0)>10000){W.at=Date.now();runAll()}});
@@ -1259,7 +1288,7 @@ const apply=()=>{if(!live.v||!live.c)return;const D2=fromSheet(live.v,live.c);if
   RAW=D2.raw;isLive=true;load(D2);render();if(!window.claude)try{localStorage.setItem('fl_cache',JSON.stringify({v:live.v,c:live.c,g:live.g||[],at:live.at||Date.now()}))}catch(e){}
   setSync('live',(GS.key?'Live · ':'Live · ')+tm(live.at),`Synced with the flight sheet at ${tm(live.at)}${GS.key?' · editing on':''}${D2.skipped?` · ${D2.skipped} row(s) skipped: missing airport or coordinates`:''}. Click to refresh.`)};
 const denied=msg=>{isLive=false;live={v:null,c:null,at:0};load(SNAP);render();setSync('off',msg[0],msg[1])};
-const onErr=e=>{const c=e&&e.code;
+const onErr=e=>{const c=e&&typeof e.code==='string'?e.code:null;
   if(c==='needs_reauth')return denied(['Reconnect Sheets','Reconnect Google Sheets in claude.ai Settings → Connectors. Showing the saved snapshot.']);
   if(c==='server_not_connected'||c==='selection_required')return denied(['Sheets not connected','Add Google Sheets in claude.ai Settings → Connectors. Showing the saved snapshot.']);
   if(c==='not_in_manifest'||c==='approval_required')return denied(['Allow Sheets','Google Sheets isn’t allowed for this page yet. Click to allow it.']);
@@ -1267,7 +1296,7 @@ const onErr=e=>{const c=e&&e.code;
   if(c==='not_granted'||c==='capability_disabled'||c==='capability_removed')return denied(['Snapshot','Live sync isn’t available in this view. Showing the saved snapshot.']);
   if(c==='tool_error')return setSync('warn','Sync error',(e.message||'The sheet read failed')+' — showing the last good data.');
   if(c==='network')return setSync('warn','Offline',copyAt||live.at?'Couldn’t reach the sheet; showing the copy saved on this device. Click to retry.':'Couldn’t reach the sheet; showing the saved snapshot. Click to retry.');
-  setSync('warn','Sync paused',`${c?`Couldn’t reach Google Sheets (${c})`:`Problem reading the sheet: ${(e&&e.message)||'unknown error'}`}; showing the last good data. Click to retry.`);if(!c&&e)console.error(e)};
+  setSync('warn','Sync paused',`${c?`Couldn’t reach Google Sheets (${c})`:`Problem reading the sheet: ${e&&e.name&&e.name!=='Error'?e.name+': ':''}${(e&&e.message)||'unknown error'}`}; showing the last good data. Click to retry.`);if(!c&&e)console.error(e)};
 const watch=()=>{const h=k=>ev=>{if(ev.type==='data'){const p=ev.result.payload,vals=p&&(p.values||(p.content&&p.content.values));
     if(!Array.isArray(vals)){setSync('warn','Sync error','Unexpected reply from Google Sheets; showing the last good data.');return}
     live[k]=vals;live.at=ev.result.cache?ev.result.cache.storedAt:Date.now();apply()}else onErr(ev.error)};
@@ -1569,6 +1598,9 @@ const wrSlides=y=>{const d=wrData(y);if(!d)return [];const S2=[],cu=(v,f='n')=>`
   if(d.nw.length){const nw=d.nw.slice(0,9);S2.push({cls:'stamps',html:`<div class="wt top"><span class="k up">New in your passport</span>${cu(d.nw.length)}<span class="k up d2">first-time airport${d.nw.length>1?'s':''}</span></div>
     <div class="slam">${nw.map((c,i)=>`<div class="st" style="--i:${i};--r:${((i*37)%22-11)}deg">${stampSvg(c,i,d.Y.find(x=>x.f===c||x.t===c).d,1)}</div>`).join('')}</div>`})}
   else S2.push({cls:'stamps',html:`<div class="wt"><span class="k up">Familiar skies</span><b class="mid pop">No new airports</b><span class="k up d2">${d.ports.length} airports, every one a return visit</span></div>`});
+  /* 6b newest print */
+  if(typeof PMETA!=='undefined'){const pc=d.nw.find(c=>PMETA[c]);if(pc){if(!PO.order.length)PO=pOrder();const no=PO.order.filter(c=>PMETA[c]).indexOf(pc)+1;
+    S2.push({cls:'poster',pc,py:y,html:`<div class="wt"><span class="k up">New in your poster collection</span><b class="mid up d2">${pc} · ${esc(city(pc))}</b><span class="k up d3">Print Nº ${String(no).padStart(2,'0')}${d.nw.filter(c=>PMETA[c]).length>1?` · +${d.nw.filter(c=>PMETA[c]).length-1} more this year`:''}</span></div><div class="pp ysp" id="yirP"></div>`})}}
   /* 7 longest flight */
   {const x=d.lng;S2.push({cls:'long',html:`<div class="wt top"><span class="k up">Your longest flight</span><b class="mid up d2">${x.f} → ${x.t}</b><span class="k up d3">${esc(city(x.f))} to ${esc(city(x.t))} · ${dlabel(x.d)}</span></div>
     <div class="track"><i class="grow"></i><svg class="plane ride" viewBox="0 0 24 24"><path d="${PLANE_D}" fill="#fff" transform="rotate(90 12 12)"/></svg></div>
@@ -1591,6 +1623,12 @@ const wrSlides=y=>{const d=wrData(y);if(!d)return [];const S2=[],cu=(v,f='n')=>`
   /* 12 on the road */
   if(d.drives.length){const st=new Set(d.drives.flatMap(x=>[...driveStates(x.f,x.t)]));S2.push({cls:'road',html:`<div class="wt top"><span class="k up">Plus, on the road</span>${cu(Math.round(toU(d.dkm)))}<span class="k up d2">${U()==='mi'?'miles':'km'} driven · ${d.drives.length} drive${d.drives.length>1?'s':''}</span></div>
     <div class="hwy"><i></i><span class="car">🚗</span></div><div class="wt bot up d3"><span class="k">${st.size} state${st.size>1?'s':''} by car: ${[...st].sort().join(' · ')}</span></div>`})}
+  /* 12b airport of the year + home base */
+  if(typeof PMETA!=='undefined'){let home=null;try{home=homeAt(homeEras(),`${y}-12-31`)}catch(e){}
+    const busy=count(d.Y.flatMap(x=>[x.f,x.t]),c=>c).filter(([c])=>c!==home&&PMETA[c])[0];
+    if(busy)S2.push({cls:'poster',pc:busy[0],py:y,html:`<div class="wt"><span class="k up">Airport of the year</span><b class="mid up d2">${busy[0]} · ${esc(city(busy[0]))}</b><span class="k up d3">${busy[1]} takeoff${busy[1]>1?'s':''} and landing${busy[1]>1?'s':''} away from home</span></div><div class="pp ysp" id="yirP"></div>`});
+    const hn=home?d.Y.filter(x=>x.f===home||x.t===home).length:0;
+    if(home&&PMETA[home]&&hn)S2.push({cls:'poster',pc:home,py:y,html:`<div class="wt"><span class="k up">Home base in ${y}</span><b class="mid up d2">${home} · ${esc(city(home))}</b><span class="k up d3">${hn} of your ${d.Y.length} flights started or ended here</span></div><div class="pp ysp" id="yirP"></div>`})}
   /* 13 places */
   S2.push({cls:'places',html:`<div class="wt top"><span class="k up">Where ${y} took you</span><b class="mid up d2">${d.ctr.length} countr${d.ctr.length>1?'ies':'y'} · ${d.T.length} trip${d.T.length>1?'s':''}</b><span class="k up d3">${d.nights} nights away from home</span></div>
     <div class="flags">${d.ctr.map((c,i)=>`<span style="--i:${i}">${flag(ISO2[c])}</span>`).join('')}</div>
@@ -1609,7 +1647,7 @@ const yirTick=()=>{clearTimeout(yirT);if(reduce||yirPaused)return;const s=yirS[y
 const showSlide=i=>{if(i<0)i=0;if(i>yirS.length-1){return}yirI=i;const s=yirS[yirI],body=$('yirBody'),dlg=$('yir');yirLeft=0;
   if(!s){body.innerHTML='<div class="sl"><b>No flights</b></div>';return}
   dlg.style.setProperty('--a',s.th[0]);dlg.style.setProperty('--b',s.th[1]);dlg.style.setProperty('--c',s.th[2]);
-  body.innerHTML=`<div class="wr ${s.cls}">${s.html}</div>`;runCount(body);
+  body.innerHTML=`<div class="wr ${s.cls}">${s.html}</div>`;runCount(body);if(s.pc&&$('yirP')&&typeof pFill==='function')pFill($('yirP'),s.pc,s.py);
   $('yirBars').innerHTML=yirS.map((_,k)=>`<i class="${k<yirI?'done':k===yirI?'now':''}"><b style="animation-duration:${YIR_MS}ms"></b></i>`).join('');
   dlg.classList.toggle('paused',false);yirPaused=false;
   if(s.final){$('wrSave').onclick=wrSave;$('wrAgain').onclick=()=>showSlide(0)}
@@ -1980,6 +2018,97 @@ const replayBtn=t=>t.legs.length?`<div class="rpbar"><button type="button" class
 $('trips').addEventListener('click',e=>{const b=e.target.closest('.rp-go');if(!b)return;e.stopPropagation();const t=(S._trips||[]).find(t=>t.start+t.title===b.dataset.k);if(t)RP.open(t)});
 window.__rp=RP;
 
+/* ================= airport posters ================= */
+const PMETA={"ORD":{"t":"CHICAGO","n":"Chicago O'Hare International Airport","f":[[["LOCATION","Chicago, Illinois"],["ELEVATION","680 ft"],["OPENED","1944"]],[["RUNWAYS","8"],["LONGEST","13,000 ft"]],[["CODES","ORD · KORD"],["COORDS","41.98 N 87.91 W"]]],"la":41.9773,"lo":-87.9078,"tw":false},"SAN":{"t":"SAN DIEGO","n":"San Diego International Airport","f":[[["LOCATION","San Diego, California"],["ELEVATION","16 ft"],["OPENED","1928"]],[["RUNWAYS","1"],["LONGEST","9,401 ft"]],[["CODES","SAN · KSAN"],["COORDS","32.73 N 117.19 W"]]],"la":32.7336,"lo":-117.1897,"tw":false},"DTW":{"t":"DETROIT","n":"Detroit Metropolitan Wayne County Airport","f":[[["LOCATION","Detroit, Michigan"],["ELEVATION","645 ft"],["OPENED","1930"]],[["RUNWAYS","6"],["LONGEST","12,003 ft"]],[["CODES","DTW · KDTW"],["COORDS","42.21 N 83.35 W"]]],"la":42.2122,"lo":-83.3526,"tw":false},"BOS":{"t":"BOSTON","n":"Boston Logan International Airport","f":[[["LOCATION","Boston, Massachusetts"],["ELEVATION","19 ft"],["OPENED","1923"]],[["RUNWAYS","6"],["LONGEST","10,083 ft"]],[["CODES","BOS · KBOS"],["COORDS","42.36 N 71.01 W"]]],"la":42.363,"lo":-71.0068,"tw":false},"RDM":{"t":"REDMOND","n":"Roberts Field","f":[[["LOCATION","Redmond, Oregon"],["ELEVATION","3,081 ft"],["OPENED","1920s"]],[["RUNWAYS","2"],["LONGEST","7,038 ft"]],[["CODES","RDM · KRDM"],["COORDS","44.25 N 121.15 W"]]],"la":44.2541,"lo":-121.15,"tw":true},"LHR":{"t":"LONDON","n":"London Heathrow Airport","f":[[["LOCATION","London, England"],["ELEVATION","83 ft"],["OPENED","1946"]],[["RUNWAYS","2"],["LONGEST","12,799 ft"]],[["CODES","LHR · EGLL"],["COORDS","51.47 N 0.46 W"]]],"la":51.4712,"lo":-0.4587,"tw":false},"LGW":{"t":"LONDON","n":"London Gatwick Airport","f":[[["LOCATION","London, England"],["ELEVATION","203 ft"],["OPENED","1930"]],[["RUNWAYS","2"],["LONGEST","10,883 ft"]],[["CODES","LGW · EGKK"],["COORDS","51.15 N 0.19 W"]]],"la":51.1487,"lo":-0.1924,"tw":false},"LAX":{"t":"LOS ANGELES","n":"Los Angeles International Airport","f":[[["LOCATION","Los Angeles, California"],["ELEVATION","127 ft"],["OPENED","1928"]],[["RUNWAYS","4"],["LONGEST","12,923 ft"]],[["CODES","LAX · KLAX"],["COORDS","33.94 N 118.41 W"]]],"la":33.9431,"lo":-118.4088,"tw":false},"OAK":{"t":"OAKLAND","n":"Oakland San Francisco Bay Airport","f":[[["LOCATION","Oakland, California"],["ELEVATION","9 ft"],["OPENED","1927"]],[["RUNWAYS","4"],["LONGEST","10,520 ft"]],[["CODES","OAK · KOAK"],["COORDS","37.72 N 122.22 W"]]],"la":37.7249,"lo":-122.2197,"tw":false},"AMS":{"t":"AMSTERDAM","n":"Amsterdam Airport Schiphol","f":[[["LOCATION","Amsterdam, Netherlands"],["ELEVATION","-11 ft"],["OPENED","1916"]],[["RUNWAYS","6"],["LONGEST","12,467 ft"]],[["CODES","AMS · EHAM"],["COORDS","52.31 N 4.76 E"]]],"la":52.3146,"lo":4.7584,"tw":false},"MSP":{"t":"MINNEAPOLIS","n":"Minneapolis–St Paul International Airport","f":[[["LOCATION","Minneapolis, Minnesota"],["ELEVATION","841 ft"],["OPENED","1920"]],[["RUNWAYS","4"],["LONGEST","11,006 ft"]],[["CODES","MSP · KMSP"],["COORDS","44.88 N 93.22 W"]]],"la":44.882,"lo":-93.222,"tw":false},"MDW":{"t":"CHICAGO","n":"Chicago Midway International Airport","f":[[["LOCATION","Chicago, Illinois"],["ELEVATION","619 ft"],["OPENED","1927"]],[["RUNWAYS","4"],["LONGEST","6,522 ft"]],[["CODES","MDW · KMDW"],["COORDS","41.79 N 87.75 W"]]],"la":41.7855,"lo":-87.7528,"tw":false},"LAS":{"t":"LAS VEGAS","n":"Harry Reid International Airport","f":[[["LOCATION","Las Vegas, Nevada"],["ELEVATION","2,183 ft"],["OPENED","1948"]],[["RUNWAYS","4"],["LONGEST","14,835 ft"]],[["CODES","LAS · KLAS"],["COORDS","36.08 N 115.15 W"]]],"la":36.081,"lo":-115.1534,"tw":true},"BUF":{"t":"BUFFALO","n":"Buffalo Niagara International Airport","f":[[["LOCATION","Buffalo, New York"],["ELEVATION","726 ft"],["OPENED","1926"]],[["RUNWAYS","2"],["LONGEST","8,829 ft"]],[["CODES","BUF · KBUF"],["COORDS","42.94 N 78.73 W"]]],"la":42.9405,"lo":-78.7306,"tw":false},"OGG":{"t":"MAUI","n":"Kahului Airport","f":[[["LOCATION","Kahului, Hawaii"],["ELEVATION","55 ft"],["OPENED","1952"]],[["RUNWAYS","2"],["LONGEST","6,998 ft"]],[["CODES","OGG · PHOG"],["COORDS","20.90 N 156.43 W"]]],"la":20.899,"lo":-156.4305,"tw":true},"SNA":{"t":"ORANGE COUNTY","n":"John Wayne Airport","f":[[["LOCATION","Santa Ana, California"],["ELEVATION","55 ft"],["OPENED","1923"]],[["RUNWAYS","2"],["LONGEST","5,700 ft"]],[["CODES","SNA · KSNA"],["COORDS","33.68 N 117.87 W"]]],"la":33.6761,"lo":-117.8676,"tw":false},"BWI":{"t":"BALTIMORE","n":"Baltimore/Washington International Airport","f":[[["LOCATION","Baltimore, Maryland"],["ELEVATION","143 ft"],["OPENED","1950"]],[["RUNWAYS","3"],["LONGEST","10,503 ft"]],[["CODES","BWI · KBWI"],["COORDS","39.18 N 76.67 W"]]],"la":39.1768,"lo":-76.6672,"tw":false},"JMK":{"t":"MYKONOS","n":"Mykonos Island National Airport","f":[[["LOCATION","Mykonos, Greece"],["ELEVATION","405 ft"],["OPENED","1971"]],[["RUNWAYS","1"],["LONGEST","6,240 ft"]],[["CODES","JMK · LGMK"],["COORDS","37.44 N 25.35 E"]]],"la":37.4352,"lo":25.3483,"tw":false},"ATH":{"t":"ATHENS","n":"Athens International Airport","f":[[["LOCATION","Athens, Greece"],["ELEVATION","308 ft"],["OPENED","2001"]],[["RUNWAYS","2"],["LONGEST","13,123 ft"]],[["CODES","ATH · LGAV"],["COORDS","37.94 N 23.94 E"]]],"la":37.9367,"lo":23.9445,"tw":true},"PRG":{"t":"PRAGUE","n":"Václav Havel Airport Prague","f":[[["LOCATION","Prague, Czechia"],["ELEVATION","1,234 ft"],["OPENED","1937"]],[["RUNWAYS","2"],["LONGEST","12,188 ft"]],[["CODES","PRG · LKPR"],["COORDS","50.10 N 14.26 E"]]],"la":50.1041,"lo":14.2567,"tw":false},"MUC":{"t":"MUNICH","n":"Munich Airport","f":[[["LOCATION","Munich, Germany"],["ELEVATION","1,487 ft"],["OPENED","1992"]],[["RUNWAYS","2"],["LONGEST","13,123 ft"]],[["CODES","MUC · EDDM"],["COORDS","48.35 N 11.79 E"]]],"la":48.3538,"lo":11.7861,"tw":false},"CMH":{"t":"COLUMBUS","n":"John Glenn Columbus International Airport","f":[[["LOCATION","Columbus, Ohio"],["ELEVATION","815 ft"],["OPENED","1929"]],[["RUNWAYS","2"],["LONGEST","10,114 ft"]],[["CODES","CMH · KCMH"],["COORDS","40.00 N 82.89 W"]]],"la":39.9975,"lo":-82.8923,"tw":false},"ATL":{"t":"ATLANTA","n":"Hartsfield–Jackson Atlanta International Airport","f":[[["LOCATION","Atlanta, Georgia"],["ELEVATION","1,026 ft"],["OPENED","1926"]],[["RUNWAYS","5"],["LONGEST","12,390 ft"]],[["CODES","ATL · KATL"],["COORDS","33.64 N 84.43 W"]]],"la":33.6366,"lo":-84.428,"tw":false},"DAL":{"t":"DALLAS","n":"Dallas Love Field","f":[[["LOCATION","Dallas, Texas"],["ELEVATION","486 ft"],["OPENED","1917"]],[["RUNWAYS","2"],["LONGEST","8,800 ft"]],[["CODES","DAL · KDAL"],["COORDS","32.85 N 96.85 W"]]],"la":32.8462,"lo":-96.8507,"tw":false},"IAD":{"t":"WASHINGTON","n":"Washington Dulles International Airport","f":[[["LOCATION","Washington, Virginia"],["ELEVATION","312 ft"],["OPENED","1962"]],[["RUNWAYS","4"],["LONGEST","11,500 ft"]],[["CODES","IAD · KIAD"],["COORDS","38.95 N 77.46 W"]]],"la":38.9478,"lo":-77.4609,"tw":false},"HNL":{"t":"HONOLULU","n":"Daniel K. Inouye International Airport","f":[[["LOCATION","Honolulu, Hawaii"],["ELEVATION","13 ft"],["OPENED","1927"]],[["RUNWAYS","4"],["LONGEST","12,360 ft"]],[["CODES","HNL · PHNL"],["COORDS","21.32 N 157.92 W"]]],"la":21.3194,"lo":-157.9213,"tw":false},"GOA":{"t":"GENOA","n":"Genoa Cristoforo Colombo Airport","f":[[["LOCATION","Genoa, Italy"],["ELEVATION","13 ft"],["OPENED","1962"]],[["RUNWAYS","1"],["LONGEST","9,567 ft"]],[["CODES","GOA · LIMJ"],["COORDS","44.41 N 8.84 E"]]],"la":44.4121,"lo":8.8408,"tw":false},"FCO":{"t":"ROME","n":"Rome Fiumicino Airport","f":[[["LOCATION","Rome, Italy"],["ELEVATION","14 ft"],["OPENED","1961"]],[["RUNWAYS","3"],["LONGEST","12,802 ft"]],[["CODES","FCO · LIRF"],["COORDS","41.81 N 12.25 E"]]],"la":41.8111,"lo":12.2517,"tw":false},"ALB":{"t":"ALBANY","n":"Albany International Airport","f":[[["LOCATION","Albany, New York"],["ELEVATION","284 ft"],["OPENED","1928"]],[["RUNWAYS","2"],["LONGEST","8,500 ft"]],[["CODES","ALB · KALB"],["COORDS","42.75 N 73.80 W"]]],"la":42.7492,"lo":-73.8018,"tw":false},"JFK":{"t":"NEW YORK","n":"John F. Kennedy International Airport","f":[[["LOCATION","New York, New York"],["ELEVATION","13 ft"],["OPENED","1948"]],[["RUNWAYS","4"],["LONGEST","14,511 ft"]],[["CODES","JFK · KJFK"],["COORDS","40.64 N 73.78 W"]]],"la":40.6401,"lo":-73.7765,"tw":false},"SFO":{"t":"SAN FRANCISCO","n":"San Francisco International Airport","f":[[["LOCATION","San Francisco, CA"],["ELEVATION","13 ft"],["OPENED","1927"]],[["RUNWAYS","4"],["LONGEST","11,870 ft"]],[["CODES","SFO · KSFO"],["COORDS","37.62 N 122.38 W"]]],"la":37.6185,"lo":-122.3755,"tw":true},"DEN":{"t":"DENVER","n":"Denver International Airport","f":[[["LOCATION","Denver, CO"],["ELEVATION","5,434 ft"],["OPENED","1995"]],[["RUNWAYS","6"],["LONGEST","16,000 ft"]],[["CODES","DEN · KDEN"],["COORDS","39.86 N 104.67 W"]]],"la":39.861,"lo":-104.6719,"tw":true}};
+const PACC='#ff6b4a',PK='#2A3138',PSUB='#6B7279';
+const pCache={};
+const pBase=c=>pCache[c]||(pCache[c]=fetch('posters/'+c+'.svg').then(r=>{if(!r.ok)throw new Error('missing');return r.text()}).catch(e=>{delete pCache[c];throw e}));
+const pBrg=(la1,lo1,la2,lo2)=>{const p1=rad(la1),p2=rad(la2),dl=rad(lo2-lo1);return (Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))*180/Math.PI+360)%360};
+const pOrder=()=>{const first={};FLOWN.slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).forEach(x=>[x.f,x.t].forEach(c=>{if(!first[c])first[c]=x.d}));return {first,order:Object.keys(first).sort((a,b)=>first[a]<first[b]?-1:first[a]>first[b]?1:0)}};
+let PO={first:{},order:[]};
+const pData=(c,y)=>{const FA=FLOWN.filter(x=>x.f===c||x.t===c),F=y?FA.filter(x=>x.y===y):FA,oth={},yrs={};
+  FA.forEach(x=>{yrs[x.y]=(yrs[x.y]||0)+1});F.forEach(x=>{const o=x.f===c?x.t:x.f;oth[o]=(oth[o]||0)+1});
+  const m=PMETA[c],routes=Object.entries(oth).filter(([o])=>AP[o]).map(([o,n])=>[o,n,pBrg(m.la,m.lo,AP[o][2],AP[o][3])]);
+  const top=Object.entries(oth).sort((a,b)=>b[1]-a[1])[0];
+  return {F,routes,yrs,y,km:F.reduce((s,x)=>s+x.km,0),top}};
+const pStamp=(c,d)=>{if(!d)return '';const [y,mo,dd]=d.split('-'),ds=S.share?`${MONU[+mo-1]} ${y}`:`${dd} ${MONU[+mo-1]} ${y}`;
+  return `<g transform="translate(112 112) rotate(-9)" opacity="0.85" fill="none" stroke="${PACC}"><circle r="54" stroke-width="2.6"/><circle r="47" stroke-width="1"/>
+  <text y="-19" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="2" fill="${PACC}" stroke="none">FIRST VISIT</text><path d="M-30 -12 L30 -12 M-30 15 L30 15" stroke-width="1"/>
+  <text y="9" text-anchor="middle" font-size="22" font-weight="700" letter-spacing="1" fill="${PACC}" stroke="none">${c}</text>
+  <text y="29" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="${PACC}" stroke="none">${ds}</text></g>`};
+const pRays=(D,m)=>{if(!D.routes.length)return '';const cx=400,cy=395,rx=292,ry=258,mx=Math.max(...D.routes.map(r=>r[1])),labs=[];
+  let s=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${PACC}" stroke-width="1" stroke-dasharray="1.5 5" opacity="0.6"/>`;
+  D.routes.forEach(([o,n,b])=>{const a=rad(b-90),ux=Math.cos(a),uy=Math.sin(a),t=1/Math.sqrt((ux/rx)**2+(uy/ry)**2),x0=cx+ux*t,y0=cy+uy*t,q=Math.sqrt(n/mx),L=8+30*q,w=1+3.5*q;
+    s+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(x0+ux*L).toFixed(1)}" y2="${(y0+uy*L).toFixed(1)}" stroke="${PACC}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"><title>${o} · ${n} flight${n>1?'s':''}</title></line><circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="2" fill="${PACC}"/>`;
+    labs.push({x:x0+ux*(L+7),y:y0+uy*(L+7)+3.5,side:ux>=0?'start':'end',o,n})});
+  const G=12;['start','end'].forEach(side=>{let gs=labs.filter(l=>l.side===side).sort((a,b)=>a.y-b.y).map(l=>[l]),ch=true;
+    while(ch){ch=false;gs.forEach(g=>{if(g.length>1){const mean=g.reduce((s,l)=>s+l.y,0)/g.length,g0=mean-G*(g.length-1)/2;g.forEach((l,k)=>l.y=g0+k*G)}});
+      for(let i=0;i<gs.length-1;i++)if(gs[i+1][0].y-gs[i][gs[i].length-1].y<G){gs[i]=gs[i].concat(gs[i+1]);gs.splice(i+1,1);ch=true;break}}
+    gs.forEach(g=>{if(g.length>1){const X=side==='start'?Math.max(...g.map(l=>l.x))+4:Math.min(...g.map(l=>l.x))-4;g.forEach(l=>l.x=X)}})});
+  const lowx=m.tw?150:78;
+  labs.forEach(l=>{const x=l.side==='start'?Math.min(l.x,722):Math.max(l.x,lowx);s+=`<text x="${x.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.side}" font-family="Geist Mono,monospace" font-size="10" font-weight="600" fill="${PACC}">${l.o} <tspan font-weight="400" opacity="0.75">${l.n}</tspan></text>`});
+  return s};
+const pYears=D=>{const ys=Object.keys(D.yrs).map(Number);if(!ys.length)return '';const a=Math.min(...ys),b=new Date().getFullYear(),n=b-a+1,bw=Math.min(9,200/n),mx=Math.max(...Object.values(D.yrs));let s='';
+  for(let k=0;k<n;k++){const v=D.yrs[a+k]||0,h=2+30*v/mx,op=!v?0.25:D.y&&D.y!==a+k?0.35:0.9;s+=`<rect x="${(56+k*(bw+2)).toFixed(1)}" y="${(676-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${PACC}" opacity="${op}"><title>${a+k}: ${v} flight${v===1?'':'s'}</title></rect>`}
+  return s+`<text x="56" y="634" font-family="Geist Mono,monospace" font-size="9.5" font-weight="600" letter-spacing="1" fill="${PACC}">FLIGHTS / YEAR · ${a}–${b}</text>`};
+const pFix=s=>s.replace(/<text([^>]*)>/g,(m,at)=>{if(/\sstyle="/.test(at))return m;const g=k=>{const r=at.match(new RegExp('\\s'+k+'="([^"]*)"'));return r?r[1]:null};const fs=g('font-size')||'12',fw=g('font-weight')||'500',ff=g('font-family')||'Geist,Inter,sans-serif',ls=g('letter-spacing'),fl=g('fill')||'#2A3138',op=g('opacity');
+  return `<text${at.replace(/\s(font-size|font-weight|font-family|letter-spacing|fill)="[^"]*"/g,'')} style="font:${fw} ${fs}px ${ff};${ls?'letter-spacing:'+ls+'px;':''}fill:${fl}">`});
+const pMine=D=>[[D.y?`FLIGHTS ${D.y}`:'FLIGHTS',fmt(D.F.length)],[S.mi?'MILES':'KM',fmt(toU(D.km))],['TOP ROUTE',D.top?`⇄ ${D.top[0]} ×${D.top[1]}`:'—']];
+const pSvg=(c,base,D,extra='')=>{const i=base.lastIndexOf('</svg>');return pFix(base.slice(0,i)+pRays(D,PMETA[c])+pYears(D)+pStamp(c,PO.first[c])+extra+base.slice(i))};
+const pHTML=(c,base,y)=>{const m=PMETA[c],D=pData(c,y),ed=PO.order.indexOf(c)+1;
+  const svg=pSvg(c,base,D);
+  const mine=pMine(D);
+  const col=(rows,acc)=>`<div class="pfc">${rows.map(([k,v])=>`<p${acc?' class="acc"':''}><b>${esc(k)}</b> ${esc(v)}</p>`).join('')}</div>`;
+  return `<div class="ppi">${svg}<div class="pft"><div class="ptr"><p class="ptt">${esc(m.t)}</p>${ed?`<p class="ped">Nº ${String(ed).padStart(2,'0')} / ${PO.order.length}</p>`:''}</div><p class="pnm">${esc(m.n)}</p><div class="pfg">${m.f.map(r=>col(r)).join('')}${col(mine,true)}</div></div></div>`};
+const pRO=new ResizeObserver(es=>es.forEach(e=>e.target.style.setProperty('--k',e.contentRect.width/800)));
+const pFill=async(el,c,y)=>{const key=c+(y||'');el.dataset.c=key;try{const b=await pBase(c);if(el.dataset.c!==key)return;el.innerHTML=pHTML(c,b,y);pRO.observe(el)}catch(e){el.innerHTML=`<div class="pmiss">Poster couldn’t load</div>`}};
+const pIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){pIO.unobserve(e.target);pFill(e.target,e.target.dataset.want)}}),{rootMargin:'400px'});
+let pKey='';
+const renderPosters=()=>{PO=pOrder();const key=[FLOWN.length,FLOWN[0]&&FLOWN[0].d,S.mi,S.share].join('|');if(key===pKey)return;pKey=key;
+  const have=PO.order.filter(c=>PMETA[c]),miss=PO.order.filter(c=>!PMETA[c]);
+  $('postH').textContent=`Airport posters · ${have.length} prints`;
+  $('posters').innerHTML=have.map(c=>`<button type="button" class="ptile" data-c="${c}" aria-label="Open the ${esc(PMETA[c].t)} poster"><div class="pp" data-want="${c}"></div><span><b>${c}</b> ${esc(AP[c]?AP[c][0]:'')}<i>Nº ${String(PO.order.indexOf(c)+1).padStart(2,'0')}</i></span></button>`).join('')+
+    miss.map(c=>`<div class="ptile soon"><div class="pp"><div class="pmiss"><b>${c}</b>${esc(AP[c]?AP[c][0]:'')}<br>Poster coming soon</div></div><span><b>${c}</b> ${esc(AP[c]?AP[c][0]:'')}<i>Nº ${String(PO.order.indexOf(c)+1).padStart(2,'0')}</i></span></div>`).join('');
+  $('posters').querySelectorAll('.pp[data-want]').forEach(el=>pIO.observe(el));
+  $('posters').querySelectorAll('.ptile[data-c]').forEach(b=>b.addEventListener('click',()=>openPoster(b.dataset.c)));
+  if($('pst').open&&$('pst').dataset.c)openPoster($('pst').dataset.c)};
+const pst=$('pst');
+const openPoster=c=>{if(!PMETA[c]){toast(`No poster for ${c} yet`);return}if(!PO.order.length)PO=pOrder();
+  pst.dataset.c=c;const list=PO.order.filter(x=>PMETA[x]),i=list.indexOf(c);
+  $('pstT').textContent=`${c} · ${AP[c]?AP[c][0]:PMETA[c].t}`;$('pstN').textContent=i>=0?`${i+1} of ${list.length}`:'';
+  $('pstP').onclick=()=>openPoster(list[(i-1+list.length)%list.length]);$('pstX2').onclick=()=>openPoster(list[(i+1)%list.length]);
+  pFill($('pstB'),c);if(!pst.open){if(pst.showModal)pst.showModal();else pst.setAttribute('open','')}};
+
+const pXml=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pFoot=(c,D)=>{const m=PMETA[c],ed=PO.order.indexOf(c)+1,F="Geist,'Helvetica Neue',Helvetica,Arial,sans-serif",M="'Geist Mono',Menlo,Consolas,monospace";
+  let s=`<rect x="56" y="690" width="688" height="3" fill="${PK}"/>`;
+  s+=`<text x="56" y="772" style="font:700 64px ${F};letter-spacing:-1.5px;fill:${PK}">${pXml(m.t)}</text>`;
+  if(ed)s+=`<text x="744" y="772" text-anchor="end" style="font:600 18px ${M};letter-spacing:1px;fill:${PACC}">Nº ${String(ed).padStart(2,'0')} / ${PO.order.length}</text>`;
+  const nw=m.n.length*(20*.62+4);s+=`<text x="56" y="806" style="font:500 20px ${F};letter-spacing:4px;fill:${PK}"${nw>688?' textLength="688" lengthAdjust="spacingAndGlyphs"':''}>${pXml(m.n.toUpperCase())}</text>`;
+  const cols=m.f.concat([pMine(D)]),cw=157;
+  cols.forEach((col,i)=>{const x=56+i*(cw+20),acc=i===cols.length-1;let y=844;
+    col.forEach(([k,v])=>{const kc=acc?PACC:PK,vc=acc?PACC:PSUB,fits=(k.length+1+String(v).length)*7.6<=cw;
+      if(fits){s+=`<text x="${x}" y="${y}" style="font:400 12.5px ${M};fill:${vc}"><tspan style="font-weight:600;fill:${kc}">${pXml(k)}</tspan> ${pXml(v)}</text>`;y+=21}
+      else{s+=`<text x="${x}" y="${y}" style="font:600 12.5px ${M};fill:${kc}">${pXml(k)}</text><text x="${x}" y="${y+16}" style="font:400 12.5px ${M};fill:${vc}">${pXml(v)}</text>`;y+=37}})});
+  return s};
+const pSave=async c=>{const btn=$('pstD');btn.disabled=true;try{const base=await pBase(c),D=pData(c);
+    let svg=pSvg(c,base,D,pFoot(c,D)).replace(/<svg([^>]*)>/,(m,a)=>`<svg${a.replace(/\sclass="[^"]*"/,'')} width="1600" height="2000">`);
+    svg=svg.replace(/(<svg[^>]*>)/,`$1<rect width="800" height="1000" fill="#F4F2ED"/>`);
+    const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),im=new Image();
+    await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=url});
+    const cv=document.createElement('canvas');cv.width=1600;cv.height=2000;cv.getContext('2d').drawImage(im,0,0,1600,2000);URL.revokeObjectURL(url);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png')),name=`${c}-airport-poster.png`;
+    if(dl){try{await dl.save({filename:name,data:blob});toast('Poster saved')}catch(e){toast('Download was declined or blocked')}return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+  catch(e){console.error('poster save',e);toast('Couldn’t build the poster image')}finally{btn.disabled=false}};
+$('pstD').addEventListener('click',()=>{if(pst.dataset.c)pSave(pst.dataset.c)});
+$('pstX').addEventListener('click',()=>pst.close());
+pst.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('pstX2').click();if(e.key==='ArrowLeft')$('pstP').click()});
+pst.addEventListener('click',e=>{if(e.target===pst)pst.close()});
+$('stamps').addEventListener('click',e=>{const s=e.target.closest('.stamp');if(!s)return;const m=((s.querySelector('svg')||{}).getAttribute&&s.querySelector('svg').getAttribute('aria-label')||'').match(/^(\w{3}) stamp/);if(m)openPoster(m[1])});
+
+window.__pst={pSvg,pBase,pData,pFoot};
+
 const verifyRow=async x=>{const r=await mcp.callTool(SRV,'get_values',{spreadsheetId:SHEET,range:`${TAB}!A${x.row}:D${x.row}`},{cache:{refresh:true}}),p=r.payload,v=((p&&(p.values||(p.content&&p.content.values)))||[[]])[0]||[];
   const a=parseAp(v[2]),b=parseAp(v[3]);return pDate(v[0])===x.d&&a&&b&&a.c===x.f&&b.c===x.t};
 const cfm=$('cfm');let cfmGo=null;
@@ -2016,7 +2145,7 @@ $('cxLink').addEventListener('click',async()=>{const l=setupLink();
 const TABS=[
   ['overview','Overview','<path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h14V10"/>',['s-map','s-recent','s-otd','s-ach']],
   ['trips','Trips','<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3"/>',['s-trips','s-road']],
-  ['places','Places','<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',['s-globe','s-landed','s-passport','s-airports']],
+  ['places','Places','<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',['s-globe','s-landed','s-passport','s-posters','s-airports']],
   ['planes','Planes','<path d="M2.5 13.5 21 8.5l-2 4-8 2.2-2.5 5.3-2-.6.6-4.2-4.2 1.2z"/>',['s-airlines','s-collection','s-spot']],
   ['stats','Stats','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',['s-distance','s-years','s-compare','s-ontime','s-milestones']],
   ['log','Logbook','<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h4"/>',['s-quality','log']]];
