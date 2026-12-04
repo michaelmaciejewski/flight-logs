@@ -286,20 +286,18 @@
   --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.95), 0 18px 48px rgba(15,40,80,0.14);
   --shadow-tile: 0 10px 28px rgba(15,40,80,0.12);
   --shadow-glow: 0 0 0 1px rgba(10,127,176,0.35), 0 8px 24px rgba(10,127,176,0.25);}}
-.mm-anim{--mm:var(--app-accent,var(--app,#4FD1FF));--mm-dk:color-mix(in srgb,var(--mm) 55%,#000)}
-.mm-anim .w{fill:#F4F6FA}.mm-anim .ws{fill:#8E9BBA}.mm-anim .m{fill:#C9D2E6}.mm-anim .c{fill:var(--mm)}.mm-anim .cs{fill:var(--mm-dk)}
-.mm-anim .pt-h{fill:var(--mm);opacity:.22}.mm-anim .pt-c{fill:var(--mm)}.mm-anim .rp{fill:none;stroke:var(--mm);stroke-width:.8}
-.mm-anim *{transform-box:fill-box}
-.mm-idle .flow{stroke:var(--mm);stroke-width:2;stroke-dasharray:4 6;stroke-linecap:round;animation:mm-flow 1.2s linear infinite}
-.mm-idle .base{stroke:var(--mm);stroke-width:2;opacity:.18}
-.mm-idle .pt{transform-origin:center;animation:mm-beat 2.4s ease-in-out infinite}
-.mm-idle .rp{transform-origin:center;animation:mm-rip 2.4s ease-out infinite}
-.mm-idle .c,.mm-idle .cs{animation:mm-glow 2.4s ease-in-out infinite}
-@keyframes mm-flow{to{stroke-dashoffset:-10}}
+.fl-anim{display:block;overflow:visible;border-radius:22.5%}
+.fl-anim *{transform-box:fill-box}
+.fl-anim .fl-plane{animation:fl-cruise 3.6s ease-in-out infinite}
+.fl-anim .fl-flow{fill:none;stroke:#4FD1FF;stroke-width:1.6;stroke-dasharray:3 5;stroke-linecap:round;opacity:.9;animation:mm-flow 1.2s linear infinite}
+.fl-anim .fl-pt{transform-origin:center;animation:mm-beat 2.4s ease-in-out infinite}
+.fl-anim .fl-rip{fill:none;stroke:#4FD1FF;stroke-width:.8;transform-origin:center;animation:mm-rip 2.4s ease-out infinite}
+@keyframes fl-cruise{0%,100%{transform:translate(0,0)}50%{transform:translate(2.6px,-2.2px)}}
+@keyframes mm-flow{to{stroke-dashoffset:-8}}
 @keyframes mm-beat{0%,100%{transform:scale(1)}12%{transform:scale(1.35)}24%{transform:scale(1)}}
 @keyframes mm-rip{0%{opacity:.8;transform:scale(1)}60%,100%{opacity:0;transform:scale(4)}}
-@keyframes mm-glow{0%,100%{opacity:1}50%{opacity:.78}}
-@media (prefers-reduced-motion:reduce){.mm-idle *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.fl-anim *{animation:none!important}}
+
 
 /* VOICE a well-built personal product: calm, precise, a little cinematic
    IDEA a flight-ops console: frosted instrument panels floating over an aurora sky, the route map as the main display
@@ -1100,7 +1098,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <body class="mm-aurora" style="--app: var(--app-flight)">
 <div class="bar">
   <div class="wrap mm-nav mm-glass mm-glass--brand">
-    <a class="mm-nav__brand" href="https://michaelmaciejewski.github.io/" aria-label="Michael Maciejewski: portfolio home"><svg class="mm-anim mm-idle" width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Michael Maciejewski logo" style="overflow:visible"><path class="base" d="M0 66H92"/><path class="flow" d="M0 66H92"/><polygon class="w" points="12,80 12,18 20,18 20,80"/><polygon class="ws" points="20,18 33,42 33,62 20,38"/><polygon class="w" points="33,42 46,18 46,38 33,62"/><polygon class="m" points="46,18 54,18 54,80 46,80"/><polygon class="cs" points="54,18 67,42 67,62 54,38"/><polygon class="c" points="67,42 80,18 80,38 67,62"/><polygon class="c" points="80,18 88,18 88,80 80,80"/><circle class="rp" cx="93" cy="66" r="3"/><g class="pt"><circle class="pt-h" cx="93" cy="66" r="5.5"/><circle class="pt-c" cx="93" cy="66" r="2.8"/></g></svg><span class="mmName">MICHAEL MACIEJEWSKI</span></a><span class="appName">Flight Log</span>
+    <a class="mm-nav__brand" href="https://michaelmaciejewski.github.io/" aria-label="Michael Maciejewski: portfolio home"><svg class="fl-anim" width="32" height="32" viewBox="0 0 120 120" role="img" aria-label="Flight Log icon"><defs><linearGradient id="flA-bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#16213A"/><stop offset="1" stop-color="#05070D"/></linearGradient><linearGradient id="flA-sig" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4FD1FF" stop-opacity="0"/><stop offset="1" stop-color="#4FD1FF"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#flA-bg)"/><g class="fl-plane"><g transform="translate(19 8) scale(0.82)"><path d="M80 16 L18 46 L45 49 Z" fill="#4FD1FF"/><path d="M80 16 L45 49 L53 72 Z" fill="#4FD1FF" fill-opacity="0.55"/></g></g><g transform="translate(17 87) scale(0.2)"><polygon points="12,80 12,18 20,18 20,80" fill="#F4F6FA"/><polygon points="20,18 33,42 33,62 20,38" fill="#8E9BBA"/><polygon points="33,42 46,18 46,38 33,62" fill="#F4F6FA"/><polygon points="46,18 54,18 54,80 46,80" fill="#C9D2E6"/><polygon points="54,18 67,42 67,62 54,38" fill="#2B728C"/><polygon points="67,42 80,18 80,38 67,62" fill="#4FD1FF"/><polygon points="80,18 88,18 88,80 80,80" fill="#4FD1FF"/></g><rect x="38" y="98.8" width="54" height="1.6" fill="url(#flA-sig)"/><path class="fl-flow" d="M40 99.6H92"/><circle class="fl-rip" cx="96" cy="99.6" r="2.3"/><g class="fl-pt"><circle cx="96" cy="99.6" r="4.5" fill="#4FD1FF" fill-opacity="0.22"/><circle cx="96" cy="99.6" r="2.3" fill="#4FD1FF"/></g></svg>
+<span class="mmName">MICHAEL MACIEJEWSKI</span></a><span class="appName">Flight Log</span>
     <div class="chips" id="years" role="toolbar" aria-label="Filter by year"></div>
     <button class="ibtn" id="units" type="button" aria-label="Switch distance units">mi</button>
     <button class="ibtn sync" id="sync" type="button" data-state="busy" aria-label="Sync status. Click to refresh from the sheet"><i></i><span id="syncT">Loading…</span></button>
