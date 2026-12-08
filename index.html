@@ -2831,8 +2831,14 @@ const OH=(()=>{
   /* browsers block direct calls to these feeds (no CORS), so go through public relays; remember what works */
   const PX=[{n:'',w:u=>u},{n:'cors.lol',w:u=>'https://api.cors.lol/?url='+encodeURIComponent(u)},{n:'allorigins',w:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)},{n:'codetabs',w:u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)},{n:'corsproxy',w:u=>'https://corsproxy.io/?url='+encodeURIComponent(u)}];
   const ROUTES=[];PX.forEach(p=>[1,0,2].forEach(i=>ROUTES.push({s:SRC[i],p})));
-  let good=null;try{const g=JSON.parse(localStorage.getItem('fl_oh_rt')||'null');if(g)good=ROUTES.find(r=>r.s.n===g[0]&&r.p.n===g[1])||null}catch(e){}
+  let gsOff=false,good=null;try{const g=JSON.parse(localStorage.getItem('fl_oh_rt')||'null');if(g)good=ROUTES.find(r=>r.s.n===g[0]&&r.p.n===g[1])||null}catch(e){}
   const fetchNow=async()=>{if(st.busy)return;st.busy=true;const r=Math.min(250,Math.ceil(st.R/1.15078)+1);let last='';
+    /* 1st choice: your own Apps Script relays it (sturdy, no third party) */
+    if(!gsOff&&typeof API_URL==='string'){try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
+      const res=await fetch(`${API_URL}?adsb=1&lat=${st.la.toFixed(2)}&lon=${st.lo.toFixed(2)}&r=${r}`,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);const j=await res.json();
+      if(j&&j.ok&&Array.isArray(j.ac)){st.ac=j.ac.map(norm).filter(Boolean);st.t=Date.now();st.src={n:j.src||'adsb.lol'};st.err='';st.busy=false;st.gs=true;draw();return}
+      if(j&&j.values)gsOff=true; /* old script without the relay: stop asking it */
+      last='Apps Script: '+((j&&j.error)||'no data')}catch(e){last='Apps Script: '+(e.name==='AbortError'?'timed out':e.message)}}
     const order=good?[good,...ROUTES.filter(x=>x!==good)]:ROUTES;
     for(const rt of order){
       try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
@@ -2877,7 +2883,7 @@ const OH=(()=>{
     navigator.geolocation.getCurrentPosition(pos=>{st.la=pos.coords.latitude;st.lo=pos.coords.longitude;st.name='Near you';st.mine=true;save();st.ac=[];st.t=0;draw();fetchNow()},
       ()=>{st.mine=false;save();st.la=DEN.la;st.lo=DEN.lo;st.name=DEN.name;draw();if(ask)toast('Location not allowed, showing Denver')},{enableHighAccuracy:false,timeout:10000,maximumAge:300000})};
   const active=()=>document.body.dataset.tab==='live'&&!document.hidden;
-  const loop=()=>{clearInterval(st.timer);st.timer=null;if(!active())return;fetchNow();st.timer=setInterval(()=>{if(active())fetchNow();else{clearInterval(st.timer);st.timer=null}},good&&!good.p.n?10000:15000)};
+  const loop=()=>{clearInterval(st.timer);st.timer=null;if(!active())return;fetchNow();st.timer=setInterval(()=>{if(active())fetchNow();else{clearInterval(st.timer);st.timer=null}},st.gs||(good&&!good.p.n)?10000:15000)};
   let inited=false;
   const init=()=>{if(inited)return;inited=true;
     $('ohRad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.R=+b.dataset.r;save();draw();fetchNow()});

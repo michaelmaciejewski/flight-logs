@@ -29,6 +29,7 @@ function ss_() {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.adsb) return send_(adsb_(p), p.callback);
   var out;
   try {
     out = p.range ? { ok: true, values: read_(p.range) }
@@ -149,6 +150,33 @@ function backupNightly() {
   var backups = ss.getSheets().filter(function (s) { return /^Backup \d{4}-\d{2}-\d{2}$/.test(s.getName()); })
     .sort(function (a, b) { return a.getName() < b.getName() ? 1 : -1; });
   backups.slice(KEEP_BACKUPS).forEach(function (s) { ss.deleteSheet(s); });
+}
+
+/* ---------- Overhead now: live aircraft near a point (browsers can't call these feeds directly) ---------- */
+function adsb_(p) {
+  var la = Number(p.lat), lo = Number(p.lon), r = Math.min(250, Math.max(1, Math.round(Number(p.r) || 25)));
+  if (!isFinite(la) || !isFinite(lo) || Math.abs(la) > 90 || Math.abs(lo) > 180) return { ok: false, error: 'bad location' };
+  la = Math.round(la * 100) / 100; lo = Math.round(lo * 100) / 100;
+  var cache = CacheService.getScriptCache(), key = 'adsb_' + la + '_' + lo + '_' + r, hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  var feeds = [
+    ['adsb.lol', 'https://api.adsb.lol/v2/point/' + la + '/' + lo + '/' + r],
+    ['airplanes.live', 'https://api.airplanes.live/v2/point/' + la + '/' + lo + '/' + r],
+    ['adsb.fi', 'https://opendata.adsb.fi/api/v2/lat/' + la + '/lon/' + lo + '/dist/' + r]];
+  var last = '';
+  for (var i = 0; i < feeds.length; i++) {
+    try {
+      var res = UrlFetchApp.fetch(feeds[i][1], { muteHttpExceptions: true, headers: { 'User-Agent': 'flight-log-dashboard (personal, non-commercial)' } });
+      if (res.getResponseCode() !== 200) { last = feeds[i][0] + ': HTTP ' + res.getResponseCode(); continue; }
+      var j = JSON.parse(res.getContentText()), L = j.ac || j.aircraft || [];
+      var keep = ['hex', 'flight', 'r', 't', 'desc', 'lat', 'lon', 'alt_baro', 'alt_geom', 'gs', 'track', 'true_heading', 'baro_rate', 'geom_rate', 'squawk'];
+      var ac = L.map(function (a) { var o = {}; keep.forEach(function (k) { if (a[k] !== undefined) o[k] = a[k]; }); return o; });
+      var out = { ok: true, src: feeds[i][0], ac: ac };
+      try { cache.put(key, JSON.stringify(out), 8); } catch (x) {}
+      return out;
+    } catch (err) { last = feeds[i][0] + ': ' + ((err && err.message) || err); }
+  }
+  return { ok: false, error: last || 'no feed answered' };
 }
 
 /* ---------- PIN check with lockout ---------- */
