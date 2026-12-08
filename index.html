@@ -2828,13 +2828,20 @@ const OH=(()=>{
     const la=+a.lat,lo=+a.lon;if(!isFinite(la)||!isFinite(lo))return null;
     return{cs,hex:a.hex,reg:(a.r||'').trim(),t:a.t||'',desc:(a.desc||'').replace(/\b([A-Z])([A-Z]{3,})\b/g,(m,a,b)=>a+b.toLowerCase()),la,lo,gnd,alt:gnd?0:+(a.alt_baro??a.alt_geom??0),gs:+(a.gs||0),hd:+(a.track??a.true_heading??a.mag_heading??0),vs:+(a.baro_rate??a.geom_rate??0),sq:a.squawk||'',
       d:mi(st.la,st.lo,la,lo),b:brg(st.la,st.lo,la,lo)}};
+  /* browsers block direct calls to these feeds (no CORS), so go through public relays; remember what works */
+  const PX=[{n:'',w:u=>u},{n:'cors.lol',w:u=>'https://api.cors.lol/?url='+encodeURIComponent(u)},{n:'allorigins',w:u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u)},{n:'codetabs',w:u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)},{n:'corsproxy',w:u=>'https://corsproxy.io/?url='+encodeURIComponent(u)}];
+  const ROUTES=[];PX.forEach(p=>[1,0,2].forEach(i=>ROUTES.push({s:SRC[i],p})));
+  let good=null;try{const g=JSON.parse(localStorage.getItem('fl_oh_rt')||'null');if(g)good=ROUTES.find(r=>r.s.n===g[0]&&r.p.n===g[1])||null}catch(e){}
   const fetchNow=async()=>{if(st.busy)return;st.busy=true;const r=Math.min(250,Math.ceil(st.R/1.15078)+1);let last='';
-    for(const s of (st.src?[st.src,...SRC.filter(x=>x!==st.src)]:SRC)){
-      try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),9000);
-        const res=await fetch(s.u(st.la.toFixed(3),st.lo.toFixed(3),r),{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
-        if(!res.ok)throw new Error('HTTP '+res.status);const j=await res.json();const L=j.ac||j.aircraft||[];
-        st.ac=L.map(norm).filter(Boolean);st.t=Date.now();st.src=s;st.err='';st.busy=false;draw();return}
-      catch(e){last=s.n+': '+(e.name==='AbortError'?'timed out':e.message)}}
+    const order=good?[good,...ROUTES.filter(x=>x!==good)]:ROUTES;
+    for(const rt of order){
+      try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),7000);
+        const res=await fetch(rt.p.w(rt.s.u(st.la.toFixed(2),st.lo.toFixed(2),r)),{signal:ctl.signal,cache:'no-store',credentials:'omit'});clearTimeout(to);
+        if(!res.ok)throw new Error('HTTP '+res.status);const j=JSON.parse(await res.text());const L=j.ac||j.aircraft;if(!Array.isArray(L))throw new Error('bad data');
+        st.ac=L.map(norm).filter(Boolean);st.t=Date.now();st.src=rt.s;st.err='';st.busy=false;
+        if(good!==rt){good=rt;try{localStorage.setItem('fl_oh_rt',JSON.stringify([rt.s.n,rt.p.n]))}catch(e){}}draw();return}
+      catch(e){last=rt.s.n+(rt.p.n?' via '+rt.p.n:'')+': '+(e.name==='AbortError'?'timed out':e.message)}
+      if(good===rt)good=null}
     st.err=last;st.busy=false;draw()};
   const near=()=>st.ac.filter(p=>p.d<=st.R).sort((a,b)=>a.d-b.d);
   const draw=()=>{const sec=$('s-live');if(!sec)return;const N=near(),M=mineMap();
@@ -2855,7 +2862,7 @@ const OH=(()=>{
       return `<button type="button" class="ohRow${p.hex===st.sel?' on':''}" data-hex="${esc(p.hex)}"><span class="ohIc" style="color:${col(p)}"><svg viewBox="0 0 24 24" style="transform:rotate(${p.hd|0}deg)">${ICON}</svg></span>
       <span class="ohMid"><span class="ohT1"><b>${esc(p.cs)}</b>${al?`<span>${esc(al)}</span>`:''}</span><span class="ohT2">${esc(p.desc||p.t||'Unknown type')}${p.reg&&p.reg!==p.cs?' · '+esc(p.reg):''}</span>${m?`<span class="ohMine">★ You've flown this plane${m.length>1?` ×${m.length}`:''}</span>`:''}</span>
       <span class="ohR"><b>${p.d.toFixed(1)} mi ${card(p.b)}</b><br>${p.gnd?'on ground':fmt(Math.round(p.alt/100)*100)+' ft '+(p.vs>300?'↑':p.vs<-300?'↓':'→')}<br>${fmt(p.gs)} kt</span></button>`}).join('')
-      :`<p class="sub2 ohEmpty">${st.err?'Couldn\'t reach the live feed right now. It will try again in a few seconds.':st.t?'No aircraft in range right now. Try a bigger radius.':'Loading live aircraft…'}</p>`;
+      :`<p class="sub2 ohEmpty">${st.err?'Couldn\'t reach the live feed right now. It will try again in a few seconds.<br><small>'+esc(st.err)+'</small>':st.t?'No aircraft in range right now. Try a bigger radius.':'Loading live aircraft…'}</p>`;
     /* detail */
     const p=N.find(q=>q.hex===st.sel);
     if(p){const m=M[p.reg.toUpperCase().replace(/[^A-Z0-9]/g,'')],al=alName(p.cs),l=m&&m[0];
@@ -2870,7 +2877,7 @@ const OH=(()=>{
     navigator.geolocation.getCurrentPosition(pos=>{st.la=pos.coords.latitude;st.lo=pos.coords.longitude;st.name='Near you';st.mine=true;save();st.ac=[];st.t=0;draw();fetchNow()},
       ()=>{st.mine=false;save();st.la=DEN.la;st.lo=DEN.lo;st.name=DEN.name;draw();if(ask)toast('Location not allowed, showing Denver')},{enableHighAccuracy:false,timeout:10000,maximumAge:300000})};
   const active=()=>document.body.dataset.tab==='live'&&!document.hidden;
-  const loop=()=>{clearInterval(st.timer);st.timer=null;if(!active())return;fetchNow();st.timer=setInterval(()=>{if(active())fetchNow();else{clearInterval(st.timer);st.timer=null}},10000)};
+  const loop=()=>{clearInterval(st.timer);st.timer=null;if(!active())return;fetchNow();st.timer=setInterval(()=>{if(active())fetchNow();else{clearInterval(st.timer);st.timer=null}},good&&!good.p.n?10000:15000)};
   let inited=false;
   const init=()=>{if(inited)return;inited=true;
     $('ohRad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.R=+b.dataset.r;save();draw();fetchNow()});
