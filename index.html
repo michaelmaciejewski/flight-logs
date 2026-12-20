@@ -1203,6 +1203,19 @@ dialog.story::before,dialog.story::after{opacity:.5;filter:blur(46px)}
 #yir .summary .card b{font-family:Michroma,Inter,sans-serif;font-weight:400}
 #yir .wbtn{background:var(--a);color:#05070D;border-radius:999px;min-height:44px}
 #yir .wbtn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2)}
+/* most-flown route */
+.wr .rpp{position:relative;width:min(100%,360px);display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-top:20px}
+.wr .rarc{width:100%;height:auto;overflow:visible}
+.wr .rarc .rbase{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2;stroke-dasharray:3 7}
+.wr .rarc .rglow{fill:none;stroke:var(--a);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:drawln 1.2s cubic-bezier(.3,.8,.2,1) forwards .3s;filter:drop-shadow(0 0 6px var(--a))}
+.wr .rarc .rend{fill:var(--a);filter:drop-shadow(0 0 8px var(--a))}
+.wr .rcodes{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.wr .rcodes .ap{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;flex:1}
+.wr .rcodes .ap b{font:400 clamp(30px,10vw,46px)/1 Michroma,Inter,sans-serif;letter-spacing:.02em}
+.wr .rcodes .ap span{font-size:13px;color:rgba(244,246,250,.78);overflow-wrap:anywhere}
+.wr .rcodes .rx{font-size:22px;color:var(--a);padding-top:8px}
+.wr .tally{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:22px}
+.wr .tally i{width:10px;height:10px;border-radius:50%;background:var(--a);box-shadow:0 0 8px var(--a);animation:tagIn .35s cubic-bezier(.3,1.6,.4,1) both;animation-delay:calc(1.3s + var(--i) * 110ms)}
 /* map comets */
 .wr .wmap .arc{stroke:color-mix(in srgb,var(--a) 60%,#fff);opacity:.55}
 .wr .wmap .comet{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:.06 1;stroke-dashoffset:.06;filter:drop-shadow(0 0 4px var(--a));animation:comet 2.4s linear infinite;animation-delay:calc(1.2s + var(--i) * 230ms);opacity:0}
@@ -2125,7 +2138,7 @@ const wrSlides=y=>{const d=wrData(y);if(!d)return [];const S2=[],cu=(v,f='n')=>`
   /* 5 top route */
   if(d.rt){const [a,b]=d.rt[0].split('–'),n=d.rt[1];
     S2.push({cls:'route',html:`<div class="wt top"><span class="k up">Your most-flown route</span></div>
-      <div class="pp"><div class="ap up"><b>${a}</b><span>${esc(city(a))}</span></div><svg viewBox="0 -10 300 90" class="pparc"><path d="M20,60 Q150,-10 280,60" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-dasharray="4 6"/><g><path d="${PLANE_D}" fill="#fff" transform="translate(-12,-12) rotate(90 12 12)"/><animateMotion dur="2.4s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" path="M20,60 Q150,-10 280,60"/></g></svg><div class="ap up d2"><b>${b}</b><span>${esc(city(b))}</span></div></div>
+      <div class="rpp"><svg viewBox="0 0 300 120" class="rarc" aria-hidden="true"><path d="M20,104 Q150,-24 280,104" class="rbase"/><path d="M20,104 Q150,-24 280,104" pathLength="1" class="rglow"/><circle cx="20" cy="104" r="5" class="rend"/><circle cx="280" cy="104" r="5" class="rend"/><g><path d="${PLANE_D}" fill="#fff" transform="translate(-12,-12) rotate(90 12 12)"/><animateMotion dur="3s" begin="1s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" path="M20,104 Q150,-24 280,104"/></g></svg><div class="rcodes"><div class="ap up"><b>${a}</b><span>${esc(city(a))}</span></div><span class="rx up d2">⇄</span><div class="ap up d2"><b>${b}</b><span>${esc(city(b))}</span></div></div><div class="tally">${Array.from({length:Math.min(n,40)},(_,i)=>`<i style="--i:${i}"></i>`).join('')}</div></div>
       <div class="wt bot">${cu(n)}<span class="k up d3">time${n>1?'s':''} this year</span></div>`})}
   /* 6 new airports */
   if(d.nw.length){const nw=d.nw.slice(0,9);S2.push({cls:'stamps',html:`<div class="wt top"><span class="k up">New in your passport</span>${cu(d.nw.length)}<span class="k up d2">first-time airport${d.nw.length>1?'s':''}</span></div>
