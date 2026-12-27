@@ -1286,6 +1286,87 @@ dialog.story::before,dialog.story::after{opacity:.5;filter:blur(46px)}
 </style>
 </head>
 <body class="mm-aurora" style="--app: var(--app-flight)">
+<!-- ===== MM APP SPLASH (short, 3.7s) · from the MM brand kit ===== -->
+<!-- Michael Maciejewski app splash: "Signal boot", short edit (3.7s). Use this one inside the apps;
+     the full splash.html is for the portfolio's first visit.
+     Paste right after <body>. Set data-app-name, data-app-icon and --app-accent for each app.
+     Plays once per browser session; tap, click or any key skips it.
+     Reduced-motion users get a one-second still card. -->
+<div id="mm-splash" class="sbs" role="status" aria-label="Loading"
+     data-app-name="Flight Log" data-app-icon="brand/app-flight.svg" style="--app-accent:#4FD1FF">
+<style>
+/* Two easings only: E-OUT for things arriving, E-IO for the signal travelling. */
+#mm-splash{--acc:var(--app-accent,#4FD1FF);--acc-dk:color-mix(in srgb,var(--acc) 55%,#000);--eo:cubic-bezier(.16,.9,.24,1);--eio:cubic-bezier(.65,0,.25,1);position:fixed;inset:0;z-index:2147483000;overflow:hidden;cursor:pointer;font-family:Inter,system-ui,sans-serif;color:#F4F6FA;background-color:#04060B;background-image:radial-gradient(55% 60% at 50% 50%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 70%);animation:sb-out .3s ease 3.4s forwards}
+@keyframes sb-out{to{opacity:0;visibility:hidden}}
+.sbs *{box-sizing:border-box}.sbs svg *{transform-box:fill-box}
+.sbs .w{fill:#F4F6FA}.sbs .ws{fill:#8E9BBA}.sbs .m{fill:#C9D2E6}.sbs .c{fill:var(--acc)}.sbs .cs{fill:var(--acc-dk)}
+.sb-in{animation:sb-in .6s var(--eo) both}@keyframes sb-in{from{opacity:0}}
+.sb-f{transform-origin:center;animation:sb-f .7s var(--eo) both}
+@keyframes sb-f{0%{opacity:0;transform:translate(var(--fx),var(--fy)) rotate(var(--fr)) scale(1.5)}100%{opacity:1;transform:none}}
+.sb-cat{stroke-dasharray:110;animation:sb-cat .35s var(--eo) .95s both,sb-hide .2s linear 1.5s forwards}@keyframes sb-cat{from{stroke-dashoffset:110}}
+.sb-ln{transform-origin:left center;animation:sb-ln .3s var(--eio) 1.25s both}@keyframes sb-ln{from{transform:scaleX(0)}}
+.sb-pt{transform-origin:center;animation:sb-pt .35s var(--eo) 1.5s both,sb-hide .1s linear 1.65s forwards}@keyframes sb-pt{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.6)}100%{opacity:1;transform:none}}
+@keyframes sb-hide{to{opacity:0}}
+.sb-ext{position:absolute;left:223px;right:0;top:157px;height:2px;transform-origin:left center;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 35%,transparent));animation:sb-ln .7s var(--eio) 1.65s both}
+.sb-run{position:absolute;left:223px;top:158px;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 25%,transparent),0 0 16px var(--acc);opacity:0;animation:sb-run .7s var(--eio) 1.65s both}
+@keyframes sb-run{0%{opacity:1;left:223px}100%{opacity:1;left:100%}}
+.sb-nm{animation:sb-nm .7s var(--eio) 1.65s both}@keyframes sb-nm{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.sb-sub{animation:sb-up .45s var(--eo) 2.2s both}.sb-geo{white-space:nowrap;animation:sb-up .45s var(--eo) 2.3s both}@keyframes sb-up{from{opacity:0;transform:translateY(6px)}}
+.sb-lock{animation:sb-lock .35s ease-in 2.7s both}@keyframes sb-lock{to{opacity:0;transform:scale(.96)}}
+.sb-app{opacity:0;animation:sb-app .45s var(--eo) 2.85s both}@keyframes sb-app{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+#mm-splash .sb-mline{display:none}
+#mm-splash .mm-skip{position:absolute;right:20px;bottom:20px;z-index:2;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#C9D2E6;font:500 14px/1 Inter,sans-serif;cursor:pointer}
+#mm-splash .mm-skip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (max-width:640px){
+ #mm-splash .sb-push{transform:scale(.62);flex-direction:column;align-items:center!important;gap:20px!important;text-align:center}
+ #mm-splash .sb-name{padding-top:0!important;align-items:center}
+ #mm-splash .sb-ext,#mm-splash .sb-run{display:none}
+ #mm-splash .sb-mline{display:block;position:relative;width:100%;height:2px;margin-top:16px;transform-origin:left center;background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 35%,transparent),var(--acc));animation:sb-ln .7s var(--eio) 1.65s both}
+ #mm-splash .sb-mdot{position:absolute;left:0;top:1px;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 25%,transparent),0 0 16px var(--acc);opacity:0;animation:sb-mdot .7s var(--eio) 1.65s both}
+ @keyframes sb-mdot{0%{opacity:1;left:0}100%{opacity:1;left:100%}}
+ #mm-splash .sb-geo{font-size:16px!important}
+}
+@media (prefers-reduced-motion:reduce){.sbs *{animation:none!important;opacity:1!important;clip-path:none!important}.sbs .sb-lock,.sbs .sb-cat,.sbs .sb-ext,.sbs .sb-run,.sbs .sb-mline{display:none!important}#mm-splash{animation:sb-out .3s ease 1s forwards}}
+</style>
+<div class="sb-in" style="position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(244,246,250,0.04) 0 1px, transparent 1px 48px), repeating-linear-gradient(90deg, rgba(244,246,250,0.04) 0 1px, transparent 1px 48px)"></div>
+<svg class="sb-in" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 70px; width: 100%; height: 170px"><polyline points="0,135 40,131 64,129 96,134 128,147 176,126 224,132 256,144 288,131 320,114 368,133 392,133 440,130 464,102 488,125 520,98 552,99 592,115 624,105 656,115 688,86 736,106 776,100 808,103 848,99 872,88 912,111 952,85 1000,93 1032,103 1064,120 1088,91 1128,97 1152,109 1200,118 1224,116 1256,113 1288,131 1320,108 1368,129 1408,116" fill="none" stroke="#F4F6FA" stroke-opacity="0.14" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline></svg>
+<div class="sb-lock" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center">
+<div class="sb-push" style="position: relative; display: flex; align-items: flex-start; gap: 40px">
+<svg width="240" height="240" viewBox="0 0 100 100" role="img" aria-label="Michael Maciejewski logo" style="flex-shrink: 0; overflow: visible">
+<path class="sb-cat" d="M0 66 Q46 86 92 66" fill="none" style="stroke: var(--acc)" stroke-width="1.6" stroke-linecap="round"></path>
+<rect class="sb-ln" x="6" y="65" width="86" height="2" style="fill: var(--acc)"></rect>
+<polygon class="sb-f w" style="--fx: -160px; --fy: -110px; --fr: -40deg; animation-delay: .10s" points="12,80 12,18 20,18 20,80"></polygon><polygon class="sb-f ws" style="--fx: -120px; --fy: 130px; --fr: 30deg; animation-delay: .15s" points="20,18 33,42 33,62 20,38"></polygon><polygon class="sb-f w" style="--fx: 40px; --fy: -160px; --fr: -25deg; animation-delay: .20s" points="33,42 46,18 46,38 33,62"></polygon><polygon class="sb-f m" style="--fx: 0px; --fy: 160px; --fr: 20deg; animation-delay: .25s" points="46,18 54,18 54,80 46,80"></polygon><polygon class="sb-f cs" style="--fx: 150px; --fy: -130px; --fr: 35deg; animation-delay: .30s" points="54,18 67,42 67,62 54,38"></polygon><polygon class="sb-f c" style="--fx: 180px; --fy: 100px; --fr: -30deg; animation-delay: .35s" points="67,42 80,18 80,38 67,62"></polygon><polygon class="sb-f c" style="--fx: 220px; --fy: -20px; --fr: 45deg; animation-delay: .40s" points="80,18 88,18 88,80 80,80"></polygon>
+<g class="sb-pt"><circle cx="93" cy="66" r="5.5" style="fill: var(--acc)" opacity="0.25"></circle><circle cx="93" cy="66" r="2.8" style="fill: var(--acc)"></circle></g>
+</svg>
+<span class="sb-ext" aria-hidden="true"></span><span class="sb-run" aria-hidden="true"></span>
+<div class="sb-name" style="display: flex; flex-direction: column; padding-top: 66px">
+<p class="sb-nm" style="margin: 0; font: 400 34px/1.1 Michroma, sans-serif; letter-spacing: 0.02em; color: #F4F6FA">MICHAEL<br>MACIEJEWSKI</p>
+<span class="sb-mline" aria-hidden="true"><span class="sb-mdot"></span></span>
+<p class="sb-sub" style="margin: 32px 0 0; font: 500 12px/1 Inter, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #8A94A8">Data · Analytics · Visualization</p>
+<p class="sb-geo" style="margin: 12px 0 0; font: 400 11px/1.4 'JetBrains Mono', monospace; color: #8A94A8"><span style="color: var(--acc)">37.7749° N 122.4194° W</span> → 39.7392° N 104.9903° W</p>
+</div>
+</div>
+</div>
+<div class="sb-app" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+<div style="border-radius: 27px; box-shadow: 0 22px 60px rgba(0,0,0,0.55), 0 0 60px color-mix(in srgb, var(--acc) 25%, transparent); line-height: 0"><img class="mm-splash-icon" alt="" width="120" height="120" style="border-radius:27px"></div>
+<p style="margin: 0; font: 400 26px/1.2 Michroma, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; color: #F4F6FA"><span class="mm-splash-name"></span></p>
+<p style="margin: 0; font: 500 12px/1 Inter, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: #8A94A8">A Michael Maciejewski app</p>
+</div>
+<button type="button" class="mm-skip">Skip</button>
+<script>
+(function () {
+  var s = document.getElementById('mm-splash'); if (!s) return;
+  try { if (sessionStorage.getItem('mm-splash-seen')) { s.remove(); return; } sessionStorage.setItem('mm-splash-seen', '1'); } catch (e) {}
+  s.querySelectorAll('.mm-splash-name').forEach(function (n) { n.textContent = s.dataset.appName || ''; });
+  var ic = s.querySelector('.mm-splash-icon'); if (s.dataset.appIcon) ic.src = s.dataset.appIcon; else ic.remove();
+  var done = function () { if (s.parentNode) s.remove(); document.removeEventListener('keydown', done); };
+  s.addEventListener('click', done); document.addEventListener('keydown', done);
+  s.addEventListener('animationend', function (e) { if (e.target === s) done(); });
+  setTimeout(done, 4600);
+})();
+</script>
+</div>
+<!-- ===== END MM APP SPLASH ===== -->
 <div class="bar">
   <div class="wrap mm-nav mm-glass mm-glass--brand">
     <span class="mm-nav__brand"><svg class="fl-anim" width="32" height="32" viewBox="0 0 120 120" role="img" aria-label="Flight Log icon"><defs><linearGradient id="flA-bg" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#16213A"/><stop offset="1" stop-color="#05070D"/></linearGradient><linearGradient id="flA-sig" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4FD1FF" stop-opacity="0"/><stop offset="1" stop-color="#4FD1FF"/></linearGradient><clipPath id="flA-clip"><rect width="120" height="120" rx="27"/></clipPath></defs><rect width="120" height="120" rx="27" fill="url(#flA-bg)"/><g clip-path="url(#flA-clip)"><g class="fl-plane"><g transform="translate(19 8) scale(0.82)"><path d="M80 16 L18 46 L45 49 Z" fill="#4FD1FF"/><path d="M80 16 L45 49 L53 72 Z" fill="#4FD1FF" fill-opacity="0.55"/></g></g></g><g transform="translate(17 87) scale(0.2)"><polygon points="12,80 12,18 20,18 20,80" fill="#F4F6FA"/><polygon points="20,18 33,42 33,62 20,38" fill="#8E9BBA"/><polygon points="33,42 46,18 46,38 33,62" fill="#F4F6FA"/><polygon points="46,18 54,18 54,80 46,80" fill="#C9D2E6"/><polygon points="54,18 67,42 67,62 54,38" fill="#2B728C"/><polygon points="67,42 80,18 80,38 67,62" fill="#4FD1FF"/><polygon points="80,18 88,18 88,80 80,80" fill="#4FD1FF"/></g><rect x="38" y="98.8" width="54" height="1.6" fill="url(#flA-sig)"/><path class="fl-flow" d="M40 99.6H92"/><circle class="fl-rip" cx="96" cy="99.6" r="2.3"/><g class="fl-pt"><circle cx="96" cy="99.6" r="4.5" fill="#4FD1FF" fill-opacity="0.22"/><circle cx="96" cy="99.6" r="2.3" fill="#4FD1FF"/></g></svg>
