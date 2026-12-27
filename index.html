@@ -843,7 +843,8 @@ dialog.story .yb .wr.summary{pointer-events:auto}
 [hidden]{display:none!important}
 .next{align-items:flex-start}.next .nx{display:flex;flex-direction:column;gap:2px;min-width:0}.next .nxr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .next .cd{font:600 15px Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--coral)}.next em{font-style:normal;color:var(--coral)}
-.next .nxa{font-size:12px;color:var(--blue);text-decoration:none;margin-top:2px}.next .nxa:hover{text-decoration:underline}
+.next .nxa{font-size:12px;color:var(--blue);text-decoration:none;margin-top:2px}.next .nxb{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.next .nxe{background:none;border:0;padding:0;font:inherit;font-size:12px;cursor:pointer;min-height:32px}.next .nxe:hover{text-decoration:underline}
+.uplist{margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:var(--track);border:1px solid var(--stroke)}.uplist h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:600}.uprow{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--stroke)}.uprow:first-of-type{border-top:0}.upd{font-size:13px;color:var(--mute);min-width:54px;font-variant-numeric:tabular-nums}.upr{flex:1;min-width:0;font-size:14px}.upr small{color:var(--mute)}.upr em{color:var(--warn,#FFB84D);font-style:normal}.next .nxa:hover{text-decoration:underline}
 .next .air{position:relative;display:inline-block;width:120px;height:4px;border-radius:2px;background:var(--track);align-self:center}.next .air i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--coral)}.next .air b{position:absolute;top:-9px;transform:translateX(-50%);font-size:13px}
 .next .dl{font:600 13px Inter,sans-serif;padding:1px 8px;border-radius:99px;background:var(--track)}.next .dl.late{color:#fff;background:var(--coral)}.next .dl.early{color:#fff;background:var(--good)}
 .pulse.done{animation:none;opacity:.5}
@@ -1411,6 +1412,7 @@ dialog.story::before,dialog.story::after{opacity:.5;filter:blur(46px)}
         <button class="ibtn" id="csv" type="button">Copy CSV</button>
       </div>
     </div>
+    <div id="upList" class="uplist" hidden></div>
     <div class="scroll">
       <table class="stack"><thead><tr>
         <th><button type="button" data-s="d">Date</button></th><th><button type="button" data-s="fn">Flight</button></th><th><button type="button" data-s="f">Route</button></th>
@@ -1720,7 +1722,10 @@ const renderRecs=L=>{
 const SK={d:x=>x.d,fn:x=>x.fn,f:x=>x.f+x.t,dep:x=>x.dep.padStart(5,'0'),dur:x=>x.dur,km:x=>x.km,ac:x=>x.ac,reg:x=>x.reg,seat:x=>x.seat};
 const filtered=L=>{const q=S.q.trim().toLowerCase();let r=q?L.filter(x=>[x.fn,x.f,x.t,city(x.f),city(x.t),x.ac,x.reg,AL[x.al]||'',x.d,x.seat].join(' ').toLowerCase().includes(q)):L.slice();
   const f=SK[S.sort.k];r.sort((a,b)=>{const A=f(a),B=f(b);if(A===''&&B!=='')return 1;if(B===''&&A!=='')return -1;return (A<B?-1:A>B?1:0)*S.sort.dir});return r};
-const renderLog=L=>{const rows=filtered(L),q=S.q.trim(),shown=S.all||q?rows:rows.slice(0,20);
+const renderUp=()=>{const el=$('upList');if(!el)return;const t=todayISO(),U=S.share?[]:ALL.filter(x=>x.d>t).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.dep||'')<(b.dep||'')?-1:1);if(!U.length){el.hidden=true;return}el.hidden=false;
+  el.innerHTML=`<h3>Upcoming · ${U.length}</h3>`+U.map(x=>`<div class="uprow"><span class="upd">${dlabel(x.d).replace(/, \d{4}$/,'')}</span><span class="upr"><b>${x.f} → ${x.t}</b> <small>${esc(x.fn||'')}${x.ac?' · '+esc(x.ac):''}${x.reg?' · '+esc(x.reg):' · <em>no tail yet</em>'}</small></span><button type="button" class="ibtn" data-upe="${ALL.indexOf(x)}">Edit</button></div>`).join('');
+  if(!el.dataset.on){el.dataset.on='1';el.addEventListener('click',e=>{const b=e.target.closest('[data-upe]');if(b)openEdit(ALL[+b.dataset.upe])})}};
+const renderLog=L=>{renderUp();const rows=filtered(L),q=S.q.trim(),shown=S.all||q?rows:rows.slice(0,20);
   $('logN').textContent=`${rows.length} of ${FLOWN.length} flights${q?` matching “${q}”`:''} · click a row to fly it on the map`;
   document.querySelectorAll('th button').forEach(b=>{const k=b.dataset.s;b.textContent=b.textContent.replace(/ [↑↓]$/,'')+(S.sort.k===k?(S.sort.dir<0?' ↓':' ↑'):'');b.parentElement.setAttribute('aria-sort',S.sort.k===k?(S.sort.dir<0?'descending':'ascending'):'none')});
   $('tb').innerHTML=shown.map(x=>`<tr class="row${S.sel===x?' sel':''}" tabindex="0" data-k="${x.i}"><td data-l="Date" class="num" style="text-align:left">${S.share?MON[x.m-1]+' '+x.y:dlabel(x.d)}</td><td data-l="Flight"><span class="code mono">${esc(x.fn||'—')}</span>${x.flag.includes('canceled')?'<span class="tag">listed canceled</span>':''}<div class="sub2">${esc(AL[x.al]||'')}</div>${x.note&&!S.share?`<div class="sub2" style="font-style:italic">“${esc(x.note)}”</div>`:''}</td><td data-l="Route"><span class="code mono">${x.f} → ${x.t}</span><div class="sub2">${esc(city(x.f))} → ${esc(city(x.t))}</div></td><td data-l="Dep → arr" class="num${x.dep?'':' empty'}">${x.dep||'—'}${x.arr?' → '+x.arr:''}</td><td data-l="Block" class="num blk">${hm(x.dur)}</td><td data-l="Distance" class="num">${dist(x.km)}</td><td data-l="Aircraft" class="${x.ac?'':'empty'}">${esc(x.ac||'—')}</td><td data-l="Tail" class="mono priv${x.reg?'':' empty'}" style="font-size:13px">${x.reg?`<a class="jp" href="https://www.jetphotos.com/registration/${encodeURIComponent(x.reg)}" target="_blank" rel="noopener" data-tip="Photos of ${esc(x.reg)} on JetPhotos">${esc(x.reg)} ↗</a>`:'—'}</td><td data-l="Seat" class="mono priv${x.seat?'':' empty'}" style="font-size:13px">${esc(x.seat||'—')}</td><td class="ed priv">${isLive&&x.row?`<button class="edb" type="button" data-e="${x.i}">Edit</button>`:''}</td></tr>`).join('')||'<tr><td colspan="10" class="sub2">No flights match.</td></tr>';
@@ -1773,9 +1778,9 @@ const renderNext=()=>{clearInterval(NEXT_T);const el=$('next');if(S.share){el.hi
       <small>${esc(cityF)} to ${esc(cityT)} · ${esc(x.fn||'')}${x.dep&&mode!=='recap'?' · departs '+ampm(x.dep):''}${x.dur?' · '+hm(+x.dur):''} · ${dist(x.km)}</small>
       ${x.ac||x.reg?`<small>${esc(x.ac||'')}${x.reg?' · '+esc(x.reg):''}${sameTail?` · <em>you’ve flown this exact plane ${sameTail===1?'once':sameTail+' times'} before</em>`:same?` · ${ordinal(same+1)} time on this type`:''}</small>`:''}
       ${then?`<small>Then ${then.f} → ${then.t} · ${dlabel(then.d)}</small>`:''}
-      ${tr&&mode!=='recap'?`<a class="nxa" href="${tr}" target="_blank" rel="noopener">Track live ↗</a>`:''}</div>`};
+      <div class="nxb">${tr&&mode!=='recap'?`<a class="nxa" href="${tr}" target="_blank" rel="noopener">Track live ↗</a>`:''}<button type="button" class="nxa nxe" data-nxe="${ALL.indexOf(x)}">Edit details</button></div></div>`};
   if(live)el.innerHTML=card(live,live.t[0]>now?'soon':'air');else if(last&&now-last.t[1]<72*3600e3)el.innerHTML=card(last,'recap');else{el.hidden=true;return}
-  el.hidden=false;el.classList.toggle('recap',!live);
+  el.hidden=false;el.classList.toggle('recap',!live);if(!el.dataset.nxe){el.dataset.nxe='1';el.addEventListener('click',e=>{const b=e.target.closest('[data-nxe]');if(b){e.stopPropagation();openEdit(ALL[+b.dataset.nxe])}})}
   NEXT_T=setInterval(()=>{if(!document.body.contains(el))return;let redo=false;el.querySelectorAll('.cd').forEach(c=>{const t=+c.dataset.t,r=t-Date.now();if(r<=0)redo=true;else c.textContent=(c.textContent.startsWith('lands')?'lands in ':'')+cdTxt(r)});if(redo)renderNext()},30000)};
 const ordinal=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 
